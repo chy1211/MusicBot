@@ -144,6 +144,60 @@ class VoiceRecoveryPolicy:
         )
 
 
+RECONNECTING_VOICE_STATES = frozenset({
+    "set_guild_voice_state",
+    "got_voice_state_update",
+    "got_voice_server_update",
+    "got_both_voice_updates",
+    "websocket_connected",
+    "got_websocket_ready",
+    "got_ip_discovery",
+})
+VOICE_RECONNECT_GRACE_SECONDS = 10.0
+VOICE_RECONNECT_POLL_SECONDS = 0.25
+
+
+def voice_state_name(voice: Any) -> str | None:
+    connection = getattr(voice, "_connection", None)
+    state = getattr(connection, "state", None)
+    return getattr(state, "name", None)
+
+
+async def wait_for_voice_client_reconnect(
+    guild: Any,
+    policy: "VoiceRecoveryPolicy",
+    *,
+    grace_seconds: float = VOICE_RECONNECT_GRACE_SECONDS,
+    poll_seconds: float = VOICE_RECONNECT_POLL_SECONDS,
+) -> bool:
+    """Wait briefly if discord.py is already mid-handshake on a voice reconnect."""
+    voice = getattr(guild, "voice_client", None)
+    if voice is None:
+        return False
+    if voice.is_connected():
+        return True
+    if voice_state_name(voice) not in RECONNECTING_VOICE_STATES:
+        return False
+
+    deadline = time.monotonic() + max(0.0, grace_seconds)
+    while time.monotonic() < deadline:
+        if policy.context(guild.id)["explicit_manual"]:
+            return True
+        voice = getattr(guild, "voice_client", None)
+        if voice is None:
+            return False
+        if voice.is_connected():
+            return True
+        if voice_state_name(voice) not in RECONNECTING_VOICE_STATES:
+            return False
+        await asyncio.sleep(poll_seconds)
+
+    if policy.context(guild.id)["explicit_manual"]:
+        return True
+    voice = getattr(guild, "voice_client", None)
+    return bool(voice is not None and voice.is_connected())
+
+
 def voice_recovery_policy(bot: Any) -> VoiceRecoveryPolicy:
     policy = getattr(bot, "_voice_recovery_policy", None)
     if policy is None:

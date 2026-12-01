@@ -5,6 +5,20 @@ This file records notable changes, following [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-02
+
+### 修正 / Fixed
+
+- 修正語音 WebSocket 異常斷線（close code 1006）觸發 `discord.py` 自動重連時，`_handle_api_disconnect()` 搶先拆除播放器的競態問題：當連線狀態處於主動重連握手（`set_guild_voice_state`～`got_ip_discovery`）時，新增最多 10 秒寬限等待（每 0.25 秒檢查）；重連成功即維持原播放器無縫續播，逾時或被管理員踢出（狀態轉為 `disconnected`）則維持既有保守策略立即存檔退房、不自動重新加入。
+  Prevent `_handle_api_disconnect()` from tearing down an active player while `discord.py` is mid-handshake reconnecting after an abnormal voice WebSocket closure (1006). Adds a bounded 10-second grace wait (polled every 0.25s) while the voice connection is in an active handshake state (`set_guild_voice_state` through `got_ip_discovery`), keeping playback alive if reconnect succeeds while still tearing down immediately without auto-rejoin on moderator kicks (`disconnected`) or timeouts.
+
+### 改善 / Improved
+
+- 新增語音重連寬限期單元測試（`tests/test_voice_reconnect_grace.py`），涵蓋握手中恢復、逾時退房、中途落回 `disconnected`、手動離開與管理員踢出等情境。
+  Add unit tests (`tests/test_voice_reconnect_grace.py`) covering mid-handshake recovery, timeout teardown, early drop to `disconnected`, manual leave superseding, and moderator kicks.
+- 更新 PWA 網頁版本識別碼至 `v1.2.3` 與對應回歸測試。
+  Bump the web dashboard and PWA version identifier to `v1.2.3` and update regression tests.
+
 ## [1.2.2] - 2026-11-25
 
 ### 新增 / Added

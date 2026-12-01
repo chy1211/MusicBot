@@ -76,7 +76,7 @@ from .opus_loader import load_opus_lib
 from .permissions import PermissionGroup, Permissions, PermissionsDefaults
 from .player import MusicPlayer
 from .voice_recovery import (voice_recovery_policy, preserve_voice_queue,
-                             start_voice_recovery)
+                             start_voice_recovery, wait_for_voice_client_reconnect)
 from .playlist import Playlist
 from .spotify import Spotify
 from .web_dashboard_activity import begin_text, finish as finish_activity
@@ -9189,15 +9189,28 @@ class MusicBot(commands.Bot):
             guild.voice_client, discord.VoiceClient) else None
         if voice is not None and voice.is_connected():
             return False
-        connection = getattr(voice, "_connection", None)
-        ws = getattr(connection, "ws", None)
-        close_code = getattr(ws, "_close_code", None)
-        state = getattr(connection, "state", None)
 
         policy = voice_recovery_policy(self)
         if not policy.begin_handling(guild.id):
             return True
         try:
+            if await wait_for_voice_client_reconnect(guild, policy):
+                if not policy.context(guild.id)["explicit_manual"]:
+                    log.info(
+                        "voice_disconnect_superseded_by_reconnect guild_id=%s channel_id=%s",
+                        guild.id, before.channel.id,
+                    )
+                return True
+
+            voice = guild.voice_client if isinstance(
+                guild.voice_client, discord.VoiceClient) else None
+            if voice is not None and voice.is_connected():
+                return False
+            connection = getattr(voice, "_connection", None)
+            ws = getattr(connection, "ws", None)
+            close_code = getattr(ws, "_close_code", None)
+            state = getattr(connection, "state", None)
+
             try:
                 saved = await preserve_voice_queue(self, guild)
             except Exception as exc:
