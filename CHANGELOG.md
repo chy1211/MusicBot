@@ -5,6 +5,24 @@ This file records notable changes, following [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-02
+
+### 新增 / Added
+
+- 內建零相依繁轉簡字表（`musicbot/zh_conv.py`，4,105 字對照），在 LRCLIB 搜尋與評分比對時自動執行繁簡回退，大幅提升華語歌曲命中率。
+  Add a zero-dependency Traditional-to-Simplified Chinese mapping (`musicbot/zh_conv.py`, 4,105 characters) for automatic fallback queries and scoring against LRCLIB.
+- 歌詞抽取支援選用 OpenAI 相容 LLM API（`musicbot/web_dashboard_lyrics_llm.py`）：透過環境變數或 `config/lyrics_llm.env` 設定 `MUSICBOT_LYRICS_LLM_URL`、`MUSICBOT_LYRICS_LLM_MODEL`（與選用 `MUSICBOT_LYRICS_LLM_API_KEY`、`MUSICBOT_LYRICS_LLM_TIMEOUT`）即可優先解析複雜標題、別名與雙語歌手；未設定或呼叫逾時時自動無縫退回既有的規則引擎。
+  Add optional OpenAI-compatible LLM-first lyrics metadata extraction (`musicbot/web_dashboard_lyrics_llm.py`) configured via `MUSICBOT_LYRICS_LLM_URL` and `MUSICBOT_LYRICS_LLM_MODEL` (plus optional `MUSICBOT_LYRICS_LLM_API_KEY` / `MUSICBOT_LYRICS_LLM_TIMEOUT` or `config/lyrics_llm.env`), falling back seamlessly to regex heuristics when disabled or unavailable.
+
+### 改善 / Improved
+
+- 強化雙語歌手拆分與歌名清理：支援中英／日中混合歌手名稱拆解、修正 `title == artist` 與分隔符（`|`、`｜`、`-`）顛倒情況，並自動移除 `(國)`、`(粵)`、`[OT : ...]` 等標記；同步將 `MATCH_STRATEGY_VERSION` 升級至 `4`，讓舊快取自動重查。
+  Improve bilingual artist splitting, swapped separator / duplicate title-artist handling, and language/OT tag stripping (`(國)`, `(粵)`, `[OT : ...]`); bump `MATCH_STRATEGY_VERSION` to `4` so older `not_found` cache entries re-evaluate automatically.
+- 優化 MV 音訊對齊：優先配對 YouTube `Topic` 錄音室音軌再退 `official audio`，時長容差自 2 秒放寬至 5 秒，並支援雙語別名與繁簡比對；當歌詞最後一句距離影片總長超過 35 秒（如 MV 尾段片尾或大段空白）時不再跳過對齊。
+  Improve MV audio alignment by preferring YouTube `Topic` studio tracks before `official audio`, widening duration tolerance to 5 seconds, supporting bilingual/Trad-Simp artist aliases, and triggering alignment when the final lyric line ends more than 35 seconds before the video duration.
+- 新增 `v1.2.3`/`v1.2.4` 歌詞改善與 LLM 回退單元測試，並將網頁與 PWA 版本識別碼對齊升版至 `v1.3.0`。
+  Add regression unit tests for lyrics matching, Trad->Simp fallback, MV alignment, and optional LLM extraction; align web dashboard and PWA version identifiers to `v1.3.0`.
+
 ## [1.2.3] - 2026-12-02
 
 ### 修正 / Fixed

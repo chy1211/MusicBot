@@ -14,7 +14,8 @@ import sys
 import tempfile
 import time
 from pathlib import Path
-from .web_dashboard_lyrics import clean_metadata
+from .web_dashboard_lyrics import clean_metadata, _artists
+from .zh_conv import to_simplified
 from .web_dashboard_lyrics_store import video_id
 
 FPS = 20
@@ -89,10 +90,24 @@ def silence(path):
     return parse_silence(proc.stderr.decode("utf-8","replace")[-64000:])
 
 def similar(a,b):
-    def norm(value):return "".join(c for c in str(value).casefold() if c.isalnum())
+    def norm(value):return "".join(c for c in to_simplified(str(value)).casefold() if c.isalnum())
     return difflib.SequenceMatcher(None,norm(a),norm(b)).ratio()
 
-def official_candidate(rows, title, artist, duration):
+def _last_lyric_time(lyrics):
+    lines = lyrics.get("lines") if isinstance(lyrics, dict) else None
+    if not isinstance(lines, list):
+        return None
+    last = None
+    for line in lines:
+        if isinstance(line, dict) and str(line.get("text") or "").strip():
+            t = line.get("time")
+            if type(t) in (int, float) and math.isfinite(t) and t >= 0:
+                last = float(t)
+    return last
+
+
+def official_candidate(rows, title, artist, duration, last_lyric_time=None):
+    artist_aliases = _artists(artist) or [artist]
     for row in rows[:5]:
         if not isinstance(row,dict):continue
         channel=str(row.get("channel") or row.get("uploader") or "")
@@ -101,10 +116,19 @@ def official_candidate(rows, title, artist, duration):
         if not official: continue
         name,performer=clean_metadata(row.get("track") or row.get("title",""))
         performer=row.get("artist") or performer or re.sub(r"\s*-\s*Topic$", "",channel,flags=re.I)
+        performer_aliases = _artists(performer) or [performer]
         length=row.get("duration")
         url=row.get("webpage_url") or row.get("url") or ""
-        if (type(length) not in (int,float) or not math.isfinite(length) or abs(length-duration)>2
-                or not video_id(url) or similar(title,name)<.94 or similar(artist,performer)<.90):
+        artist_score = max((similar(a, p) for a in artist_aliases for p in performer_aliases), default=0.0)
+        dur_ok = type(length) in (int, float) and math.isfinite(length) and (
+            abs(length - duration) <= 5
+            or (
+                type(last_lyric_time) in (int, float)
+                and math.isfinite(last_lyric_time)
+                and (last_lyric_time - 5) <= length <= (last_lyric_time + 45)
+            )
+        )
+        if not dur_ok or not video_id(url) or similar(title,name)<.90 or artist_score<.85:
             continue
         return row
     return None
@@ -157,8 +181,12 @@ def _worker(pipe, source, details, cache_file, directory):
             # Reference failure is independent of MV retrieval and silence fallback.
             reference=None
             try:
-                found=ydl.extract_info("ytsearch5:"+details["artist"]+" "+details["title"]+" official audio",download=False)
-                row=official_candidate(found.get("entries",[]),details["title"],details["artist"],details["duration"])
+                row = None
+                for suffix in (" Topic", " official audio"):
+                    found=ydl.extract_info("ytsearch5:"+details["artist"]+" "+details["title"]+suffix,download=False)
+                    row=official_candidate(found.get("entries",[]),details["title"],details["artist"],details["duration"],details.get("last_lyric_time"))
+                    if row:
+                        break
                 if row:reference=download(row.get("webpage_url") or row["url"],60)
             except Exception:
                 pass
@@ -209,8 +237,15 @@ class AlignmentService:
     async def request(self,bot,entry,lyrics):
         key=video_id(entry.url)
         if not key:return dict(UNCERTAIN)
+        last_t = _last_lyric_time(lyrics)
+        large_trailing_gap = (
+            type(entry.duration) in (int, float)
+            and math.isfinite(entry.duration)
+            and last_t is not None
+            and (entry.duration - last_t) > 35
+        )
         cached=await self.store.get(key,"analysis")
-        if cached:
+        if cached and not (large_trailing_gap and cached.get("source") in ("duration", "duration_assumed")):
             # Migrate the old duration-only guess without retaining its former
             # confidence=1.0 / seven-day lifetime after this upgrade.
             if cached.get("source") == "duration":
@@ -221,7 +256,7 @@ class AlignmentService:
         duration=lyrics.get("duration")
         if type(duration) not in (int,float) or not math.isfinite(duration) or duration<=0:
             return dict(UNCERTAIN,pending=False)
-        if type(entry.duration) in (int,float) and abs(entry.duration-duration)<=2:
+        if type(entry.duration) in (int,float) and abs(entry.duration-duration)<=2 and not large_trailing_gap:
             # Similar duration is a zero-offset guess, NOT verified audio alignment.
             value={"offset":0.0,"source":"duration_assumed","confidence":0.25,
                    "diagnostic_reason":"duration_close_no_audio_check"}
@@ -229,7 +264,7 @@ class AlignmentService:
             return dict(value,pending=False)
         if key not in self.tasks and len(self.tasks)<4:
             details={"title":str(lyrics.get("title",""))[:200],"artist":str(lyrics.get("artist",""))[:160],
-                "duration":duration,"url":"https://www.youtube.com/watch?v="+key}
+                "duration":duration,"last_lyric_time":last_t,"url":"https://www.youtube.com/watch?v="+key}
             cache_file=None
             try:
                 root=Path(bot.config.audio_cache_path).resolve()

@@ -20,7 +20,7 @@ class LyricMatchingTests(unittest.TestCase):
                'duration': 180, 'plainLyrics': 'One full line'}
         got = result('Real Song', 'Singer', row)
         self.assertEqual(got['lrclib_record_id'], 7281)
-        self.assertEqual(got['match_strategy_version'], 2)
+        self.assertEqual(got['match_strategy_version'], 4)
         self.assertEqual(len(got['metadata_fingerprint']), 16)
         got = result('Real Song', 'Singer', dict(row,id='untrusted'))
         self.assertIsNone(got['lrclib_record_id'])

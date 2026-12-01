@@ -12,6 +12,10 @@ import time
 import unicodedata
 from collections import OrderedDict
 import aiohttp
+from .zh_conv import to_simplified
+from .web_dashboard_lyrics_llm import extract_metadata_with_llm, lyrics_llm_enabled
+
+MATCH_STRATEGY_VERSION = 4
 
 USER_AGENT = "MusicBot-WebDashboard/12 (+https://github.com/Just-Some-Bots/MusicBot)"
 LRCLIB_ROOT = "https://lrclib.net/api"
@@ -22,7 +26,7 @@ _BRACKETS = re.compile(r"[《〈『「【]([^》〉』」】]+)[》〉』」】]
 
 
 def _norm(value):
-    return "".join(c for c in unicodedata.normalize("NFKC", str(value or "")).casefold() if c.isalnum())
+    return "".join(c for c in unicodedata.normalize("NFKC", to_simplified(str(value or ""))).casefold() if c.isalnum())
 
 
 def _text(value, limit):
@@ -38,9 +42,22 @@ def _artists(value):
             continue
         name = re.sub(r"(?:youtube|官方頻道|官方|(?<![\w])official(?![\w])|channel|頻道|\s*-?\s*topic\s*$|vevo)", "", name, flags=re.I).strip(" -|｜")
         name = re.sub(r"^[\W_]+", "", name)
-        if _norm(name) and _norm(name) not in [_norm(n) for n in out]:
-            out.append(name)
-    return out[:3]
+        def _add(candidate):
+            candidate = candidate.strip(" -|｜")
+            if _norm(candidate) and _norm(candidate) not in [_norm(n) for n in out]:
+                out.append(candidate)
+
+        _add(name)
+        cjk_parts = re.findall(r"[\u3040-\u30ff\u3400-\u9fff]+", name)
+        latin_parts = re.findall(r"[A-Za-z][A-Za-z0-9 .'-]*[A-Za-z0-9]|[A-Za-z]{2,}", name)
+        if cjk_parts and latin_parts:
+            _add(" ".join(cjk_parts))
+            _add(" ".join(latin_parts))
+        elif len(cjk_parts) >= 2:
+            for part in cjk_parts:
+                if len(part) >= 2:
+                    _add(part)
+    return out[:5]
 
 
 def _titles(value):
@@ -67,8 +84,9 @@ def metadata(title, artist=""):
     title = _BRACKETS.sub(lambda m: "" if not _NOISE.sub("", m[1]).strip(" -/") else m[0], title)
     names = _artists(artist)
     # Drop only presentation brackets; version brackets remain meaningful.
+    _LANG_OT = re.compile(r"^\s*(?:國|粵|台|日|英|韓|國語|粵語|台語|日語|英語|韓語|中文)\s*$|\bOT\s*[:：]", re.I)
     title = re.sub(r"[\(（\[]([^\)）\]]*)[\)）\]]",
-                   lambda m: "" if (_NOISE.search(m[1]) or _COVER.search(m[1])) and not _VERSION.search(m[1]) else m[0], title)
+                   lambda m: "" if (_NOISE.search(m[1]) or _COVER.search(m[1]) or _LANG_OT.search(m[1])) and not _VERSION.search(m[1]) else m[0], title)
     title = re.sub(r"\s*\b(?:official\s+(?:(?:music\s+)?video|audio|mv)|music\s+video|mv|m/v|lyric\s+video|cover)\s*$", "", title, flags=re.I)
     title = re.sub(r"\s*[|｜]\s*.*(?:official|\bMV\b|lyrics?|audio).*$", "", title, flags=re.I)
     title = re.sub(r"\s*[\(（]?\s*\b(?:feat|ft|featuring)\b\.?\s+.*$", "", title, flags=re.I)
@@ -90,26 +108,37 @@ def metadata(title, artist=""):
         parts = re.split(r"\s+[\-/–—]\s+|\s*[－｜|]\s*", title, maxsplit=1)
         if len(parts) == 2:
             left, right = parts
+            def _matches_artist(segment):
+                ns = _norm(segment)
+                if not ns:
+                    return False
+                return any(
+                    ns == _norm(n)
+                    or (len(ns) >= 2 and len(_norm(n)) >= 2 and (ns in _norm(n) or _norm(n) in ns))
+                    for n in names
+                )
             if cover and "/" in title:
                 title, inferred = left, right
-            elif not names or any(_norm(left) == _norm(n) for n in names):
+            elif not names or _matches_artist(left):
                 inferred, title = left, right
+            elif _matches_artist(right):
+                title, inferred = left, right
     if inferred:
         inferred_names = _artists(inferred)
         # Explicit title artist takes priority over an unrelated uploader.
         if inferred_names:
             names = inferred_names + [n for n in names if _norm(n) not in [_norm(x) for x in inferred_names]]
     elif names:
-        for name in names:
+        for name in sorted(names, key=len, reverse=True):
             if title.casefold().startswith(name.casefold()) and len(title) > len(name):
                 rest = title[len(name):]
-                if rest[0].isspace() or rest[0] in "-－–—:：":
-                    title = rest.strip(" -－–—:：")
+                if rest[0].isspace() or rest[0] in "-－–—:：|｜":
+                    title = rest.strip(" -－–—:：|｜")
                     break
     title = re.sub(r"^[\W_]+", "", title).strip(" -－–—|｜")
     titles = _titles(title)
     return {"title": titles[0][:200], "artist": names[0][:160] if names else "",
-            "artists": names[:3], "titles": titles, "cover": cover}
+            "artists": names[:5], "titles": titles, "cover": cover}
 
 
 def clean_metadata(title, artist=""):
@@ -145,13 +174,13 @@ def result(title, artist, item=None, status="not_found"):
             "duration": item.get("duration") if type(item.get("duration")) in (int, float) else None,
             "title": name, "artist": performer,
             "lrclib_record_id": record if type(record) is int and 0 < record < 2**63 else None,
-            "match_strategy_version": 2,
+            "match_strategy_version": MATCH_STRATEGY_VERSION,
             "metadata_fingerprint": hashlib.sha256((name.casefold()+'\0'+performer.casefold()).encode()).hexdigest()[:16],
             "plain_lyrics": plain, "lines": lines}
 
 
 class LyricsClient:
-    TIMEOUT = 20
+    TIMEOUT = 26
     REQUEST_TIMEOUT = 6
     ATTEMPTS = 3
     FAILURE_TTL = 5
@@ -168,8 +197,36 @@ class LyricsClient:
         self.pending = {}
         self.retry_after = {}
 
+    @staticmethod
+    def _merge_llm(base_meta, llm_data):
+        if not llm_data:
+            return base_meta
+        titles = []
+        for t in [llm_data.get("title", "")] + list(llm_data.get("alt_titles") or []) + list(base_meta.get("titles") or []):
+            t = str(t or "").strip()[:200]
+            if _norm(t) and _norm(t) not in [_norm(x) for x in titles]:
+                titles.append(t)
+        artists = []
+        for a in [llm_data.get("artist", "")] + list(llm_data.get("alt_artists") or []) + list(base_meta.get("artists") or []):
+            a = str(a or "").strip()[:160]
+            if _norm(a) and _norm(a) not in [_norm(x) for x in artists]:
+                artists.append(a)
+        if not titles:
+            return base_meta
+        return {
+            "title": titles[0],
+            "artist": artists[0] if artists else base_meta.get("artist", ""),
+            "artists": artists[:6],
+            "titles": titles[:6],
+            "cover": base_meta.get("cover", False),
+        }
+
     async def lookup(self, title, artist, duration, query=""):
-        meta = metadata(title, artist)
+        raw_title, raw_artist = title, artist
+        meta = metadata(raw_title, raw_artist)
+        if not query and lyrics_llm_enabled():
+            llm_data = await extract_metadata_with_llm(raw_title, raw_artist)
+            meta = self._merge_llm(meta, llm_data)
         title, artist = meta["title"], meta["artist"]
         try:
             duration = float(duration or 0)
@@ -274,16 +331,30 @@ class LyricsClient:
                     collect("/search", {"q": " ".join((artist, title))}))
                 pool.extend(item for response in responses for item in response)
                 item, match = choose()
-            # Secondary credited artists are candidates, not an artistless bypass.
+            # Secondary credited / bilingual artists are candidates, not an artistless bypass.
             if not item and len(meta["artists"]) > 1:
-                pool.extend(await collect("/search", {"track_name": title, "artist_name": meta["artists"][1]}))
-                item, match = choose()
+                for alt_artist in meta["artists"][1:4]:
+                    pool.extend(await collect("/search", {"track_name": title, "artist_name": alt_artist}))
+                    item, match = choose()
+                    if item:
+                        break
             if not item and len(meta["titles"]) > 1 and not re.search(r"[…]|\\.\\.\\.", meta["titles"][1]):
                 params = {"track_name": meta["titles"][1]}
                 if artist:
                     params["artist_name"] = artist
                 pool.extend(await collect("/search", params))
                 item, match = choose()
+            # Traditional -> Simplified fallback search for CJK tracks indexed in Simplified on LRCLIB.
+            if not item:
+                s_title = to_simplified(title)
+                s_artist = to_simplified(artist) if artist else ""
+                if s_title != title or (s_artist and s_artist != artist):
+                    s_queries = [collect("/search", {"track_name": s_title})]
+                    if s_artist:
+                        s_queries.append(collect("/search", {"track_name": s_title, "artist_name": s_artist}))
+                    responses = await asyncio.gather(*s_queries)
+                    pool.extend(entry for response in responses for entry in response)
+                    item, match = choose()
             value = result(title, artist, item, status="unavailable" if failed else "not_found")
             if match == "cover_original":
                 value["match"] = match

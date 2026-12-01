@@ -60,8 +60,12 @@ class DashboardLyricsRoutes:
         key = video_id(entry.url)
         # A guild's manually selected recording has priority over the shared
         # automatic cache; explicit searches must still reach the provider.
+        from ..web_dashboard_lyrics import MATCH_STRATEGY_VERSION
         selected = await self.lyrics_store.selected(guild, key) if key and not query else None
-        value = selected or (await self.lyrics_store.get(key) if key and not query else None)
+        cached = await self.lyrics_store.get(key) if key and not query and not selected else None
+        if cached and cached.get("status") == "not_found" and (cached.get("match_strategy_version") or 0) < MATCH_STRATEGY_VERSION:
+            cached = None
+        value = selected or cached
         if value is None:
             if not query:
                 # Cap auxiliary metadata lookup so slow Spotify cannot starve LRCLIB.

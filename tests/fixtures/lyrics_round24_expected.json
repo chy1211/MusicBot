@@ -7,9 +7,8 @@
       "synced": 7
     },
     "new": {
-      "unavailable": 15,
-      "synced": 18,
-      "not_found": 1
+      "unavailable": 12,
+      "synced": 22
     }
   },
   "songs": [
@@ -69,23 +68,70 @@
       },
       "new": {
         "status": "unavailable",
-        "title": "The Next Big Thing 2020 大團誕生：老破麻｜老破麻",
-        "artist": "大團誕生 TheNextBigThingTW",
+        "title": "老破麻",
+        "artist": "The Next Big Thing 2020 大團誕生：老破麻",
         "duration": null,
         "match": null,
         "first_line": "",
         "uncaptured_queries": [
           [
+            "/get",
+            {
+              "track_name": "老破麻",
+              "artist_name": "The Next Big Thing 2020 大團誕生：老破麻"
+            }
+          ],
+          [
             "/search",
             {
-              "track_name": "The Next Big Thing 2020 大團誕生：老破麻｜老破麻",
+              "track_name": "老破麻",
+              "artist_name": "The Next Big Thing 2020 大團誕生：老破麻"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "老破麻"
+            }
+          ],
+          [
+            "/search",
+            {
+              "q": "The Next Big Thing 2020 大團誕生：老破麻 老破麻"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "老破麻",
+              "artist_name": "大團誕生 老破麻"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "老破麻",
+              "artist_name": "The Next Big Thing 2020"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "老破麻",
               "artist_name": "大團誕生 TheNextBigThingTW"
             }
           ],
           [
             "/search",
             {
-              "track_name": "The Next Big Thing 2020 大團誕生：老破麻｜老破麻"
+              "track_name": "老破麻"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "老破麻",
+              "artist_name": "The Next Big Thing 2020 大团诞生：老破麻"
             }
           ]
         ]
@@ -138,7 +184,35 @@
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "你怎麼捨得我難過",
+              "artist_name": "溫蒂漫步"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "你怎麼捨得我難過",
+              "artist_name": "Wendy Wander"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "你怎么舍得我难过"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "你怎么舍得我难过",
+              "artist_name": "温蒂漫步 Wendy Wander"
+            }
+          ]
+        ]
       }
     },
     {
@@ -163,7 +237,21 @@
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "气息"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "气息",
+              "artist_name": "温蒂漫步"
+            }
+          ]
+        ]
       }
     },
     {
@@ -188,7 +276,22 @@
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "マトリョシカ",
+              "artist_name": "米津玄師"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "マトリョシカ",
+              "artist_name": "Kenshi Yonezu"
+            }
+          ]
+        ]
       }
     },
     {
@@ -213,7 +316,14 @@
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "Undertale 地域传说 小品AMV_披著羊皮的狼"
+            }
+          ]
+        ]
       }
     },
     {
@@ -257,13 +367,27 @@
         "uncaptured_queries": []
       },
       "new": {
-        "status": "not_found",
+        "status": "unavailable",
         "title": "做了一場夢",
         "artist": "溫蒂漫步",
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "做了一场梦"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "做了一场梦",
+              "artist_name": "温蒂漫步"
+            }
+          ]
+        ]
       }
     },
     {
@@ -315,21 +439,13 @@
         "uncaptured_queries": []
       },
       "new": {
-        "status": "unavailable",
+        "status": "synced",
         "title": "愛情的大壞蛋",
         "artist": "美秀集團 Amazing Show",
-        "duration": null,
+        "duration": 188.0,
         "match": null,
-        "first_line": "",
-        "uncaptured_queries": [
-          [
-            "/search",
-            {
-              "track_name": "Bastards of Love",
-              "artist_name": "美秀集團 Amazing Show"
-            }
-          ]
-        ]
+        "first_line": "我在情歌的尾奏 落在琴聲的最後",
+        "uncaptured_queries": []
       }
     },
     {
@@ -348,12 +464,12 @@
         "uncaptured_queries": []
       },
       "new": {
-        "status": "unavailable",
-        "title": "我沒有用，沒辦法給你想要的生活",
-        "artist": "怕胖團PAPUN BAND",
-        "duration": null,
+        "status": "synced",
+        "title": "我沒有用, 沒辦法給你想要的生活",
+        "artist": "PA PUN BAND",
+        "duration": 235.0,
         "match": null,
-        "first_line": "",
+        "first_line": "今天發現你 交了新男朋友",
         "uncaptured_queries": []
       }
     },
@@ -508,7 +624,34 @@
           [
             "/search",
             {
+              "track_name": "愛人錯過",
+              "artist_name": "告五人"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "愛人錯過",
+              "artist_name": "Accusefive"
+            }
+          ],
+          [
+            "/search",
+            {
               "track_name": "Somewhere in time",
+              "artist_name": "告五人 Accusefive"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "爱人错过"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "爱人错过",
               "artist_name": "告五人 Accusefive"
             }
           ]
@@ -537,7 +680,35 @@
         "duration": null,
         "match": null,
         "first_line": "",
-        "uncaptured_queries": []
+        "uncaptured_queries": [
+          [
+            "/search",
+            {
+              "track_name": "小幸運",
+              "artist_name": "田馥甄"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "小幸運",
+              "artist_name": "Hebe Tien"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "小幸运"
+            }
+          ],
+          [
+            "/search",
+            {
+              "track_name": "小幸运",
+              "artist_name": "田馥甄 Hebe Tien"
+            }
+          ]
+        ]
       }
     },
     {
@@ -556,12 +727,12 @@
         "uncaptured_queries": []
       },
       "new": {
-        "status": "unavailable",
+        "status": "synced",
         "title": "十年",
-        "artist": "陳奕迅 Eason Chan",
-        "duration": null,
+        "artist": "陈奕迅",
+        "duration": 205.0,
         "match": null,
-        "first_line": "",
+        "first_line": "如果那兩個字沒有顫抖 我不會發現 我難受",
         "uncaptured_queries": []
       }
     },
@@ -581,12 +752,12 @@
         "uncaptured_queries": []
       },
       "new": {
-        "status": "unavailable",
+        "status": "synced",
         "title": "浪子回頭",
-        "artist": "茄子蛋 EggPlantEgg",
-        "duration": null,
+        "artist": "茄子蛋",
+        "duration": 259.0,
         "match": null,
-        "first_line": "",
+        "first_line": "菸一支一支一支咧點",
         "uncaptured_queries": []
       }
     },
