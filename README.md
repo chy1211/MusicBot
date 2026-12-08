@@ -34,16 +34,17 @@
 - **電台模式與排行榜**：提供伺服器熱門點播、最近播放紀錄，以及待播清單播完後「自動接歌」的電台模式（成員主動點的歌，優先度永遠高於電台推薦）。
 
 **動態歌詞**
-- **即時同步歌詞**：串接 [LRCLIB](https://lrclib.net) 歌詞庫，個人可自由開關（預設關閉）。
-- **時間軸校正**：遇到 MV 前奏太長導致歌詞對不上時，系統會嘗試自動校正；任何人也都能手動微調或一鍵對時。
+- **即時同步歌詞**：串接 [LRCLIB](https://lrclib.net) 歌詞庫，個人可自由開關（預設關閉），並內建零相依繁轉簡自動回退查詢，大幅提升華語歌曲命中率。
+- **時間軸校正**：遇到 MV 前奏或片尾過長導致歌詞對不上時，系統會嘗試自動校正；任何人也都能手動微調或一鍵對時。
+- **選用 LLM 標題解析**：可選填 OpenAI 相容 API（透過環境變數或 `config/lyrics_llm.env`，預設關閉），優先清理複雜 MV 標題與雙語歌手名稱；未設定或逾時時自動退回純規則模式。
 
 **手機優化與系統管理**
-- **類 App 體驗**：支援 PWA，可「加入主畫面」當作手機 App 使用，介面專為單手操作優化。
-- **外觀與語系**：支援深色／淺色主題、繁體中文／英文介面，每個人都能自由切換並自動記憶偏好。
+- **類 App 與動態島體驗**：支援 PWA「加入主畫面」與單手操作介面，並支援 iPhone 動態島／鎖定畫面媒體播放控制。
+- **主題與語系**：支援深色／淺色主題與繁體中文／英文介面，每個人都能自由切換並自動記憶偏好。
 - **安全登入機制**：登入狀態保留 30 天並儲存於伺服器端，支援一鍵登出所有裝置。
-- **伺服器獨立設定**：可針對不同伺服器個別設定「是否需要投票切歌」（關閉時，有權限的人按一下就直接切歌）以及網頁點歌通知的備用頻道。
 - **管理員後台**：擁有者專屬頁面，可管理權限、自動播放清單，並檢視系統維護狀態。
-- **熱更新支援**：更新 YouTube Cookie 時不需重啟機器人，音樂播放不中斷。
+- **伺服器獨立設定**：可針對不同伺服器個別設定「是否需要投票切歌」（關閉時，有權限的人按一下就直接切歌）以及網頁點歌通知的備用頻道。
+- **連線與熱更新保護**：內建語音斷線自動重連寬限與恢復保護，更新 YouTube Cookie 時亦不需重啟機器人，音樂播放不中斷。
 
 <p align="center">
   <img src="docs/images/dashboard-mobile-overview.jpg" alt="手機播放與控制介面" width="32%" />
@@ -102,23 +103,24 @@ docker compose pull && docker compose up -d
 - **網頁端點歌限制**：為了安全起見，網頁端只接受特定平台的網址（如 YouTube、YouTube Music、Spotify、SoundCloud、Bandcamp 等 yt-dlp 原生支援的服務）以及關鍵字搜尋。一般網頁、直連音檔網址、純 IP 或內網位址都會被系統擋下；每次解析也有時間與流量上限（可於 `web_dashboard.ini` 的 `ResolveTimeoutSeconds` 等參數調整）。
 - **Discord 指令安全性**：文字指令 `!play <網址>` 維持了原版行為，這代表它允許機器人去抓取任意網址（包含主機所在的內網位址）。如果你的機器人會開放給不認識的人使用，建議到 `config/permissions.ini` 將該群組 `Extractors` 裡的 `generic` 移除，或是只把指令點歌權限交給信任的成員。
 - **傳統指令支援**：Discord 內的指令與原版 MusicBot 完全相同，並額外支援了斜線指令（Slash Commands），詳情請見[原版指令列表](https://just-some-bots.github.io/MusicBot/using/commands/)與 [`config/example_options.ini`](config/example_options.ini)。
-- **不想用 Docker 嗎？** 你也可以照原版的方式在本地環境直接執行（需安裝 Python 3.10–3.13、ffmpeg、Deno），再到 `config/web_dashboard.ini` 手動開啟控制台功能，詳見 [docs/web-dashboard.md](docs/web-dashboard.md)。
+- **不想用 Docker 嗎？** 本專案以 Docker 部署為主（Docker-first，已移除舊版裸機安裝腳本）。若想手動於本機執行，需自備 Python 3.12、Node 22+（於 `frontend/` 執行 `npm ci && npm run build` 編譯網頁前端）、ffmpeg 與 Deno，設定完成後直接執行 `python3 run.py`，詳見 [docs/web-dashboard.md](docs/web-dashboard.md)。
 
 ## 專案現況
 
 詳細的版本更新紀錄請見 [CHANGELOG](CHANGELOG.md)。
 
-這是一個**非官方**的個人分支專案（Fork），與 Just-Some-Bots 官方無關。目前由我利用業餘時間獨立維護，雖然會盡力處理問題，但無法保證即時回覆，還請多多包涵。
+這是一個**非官方**的獨立衍生專案，與 Just-Some-Bots 官方無關。自 `v2.0.0` 起已脫離原 Fork（舊 Fork 封存於 [chy1211/MusicBot-legacy](https://github.com/chy1211/MusicBot-legacy)）獨立維護，目前由個人利用業餘時間持續更新，會盡力處理問題但不保證即時回覆。
 
-由於原版專案目前的更新步調較慢（`dev` 分支最後更新於 2026 年 3 月，`master` 自 2024 年 11 月起便未再變動），這個 Fork 以原版的 `dev` 分支為基底，額外補上了以下內容：
+本專案以經典 MusicBot 核心為基礎，持續演進並新增以下內容：
 
-- 升級 Python 3.12 與導入 Deno 環境（新版 yt-dlp 需要它們才能正常解析 YouTube）
-- 支援 Discord 斜線指令（Slash Commands）
-- 全新的網頁控制台、Docker 一鍵部署配置，以及完整的繁體中文在地化
+- 採用 Python 3.12 與 Deno 環境（支援新版 yt-dlp 穩定解析 YouTube）
+- 支援 Discord 斜線指令（Slash Commands）與語音重連保護
+- 現代化 Vue 3 網頁控制台、PWA／動態島體驗、同步歌詞與選用 LLM 標題解析
+- Docker-first 多架構（amd64／arm64）一鍵部署配置與完整繁體中文在地化
 
 ## 致謝與授權
 
-本專案 Fork 自 [Just-Some-Bots/MusicBot](https://github.com/Just-Some-Bots/MusicBot)，機器人核心功能皆出自原作者，非常感謝原作者與所有開源貢獻者的付出。網頁控制台、Docker 部署架構與繁中翻譯則是由本分支額外開發新增。
+本專案衍生自 [Just-Some-Bots/MusicBot](https://github.com/Just-Some-Bots/MusicBot)，Discord 機器人核心架構奠基於原作者與歷代開源貢獻者的付出，特此致謝。網頁控制台、Docker-first 打包架構、歌詞系統與繁中翻譯則為本專案獨立開發與維護。
 
 本專案沿用原版的 [MIT 授權條款](LICENSE)。
 
@@ -153,17 +155,17 @@ Members sign in with their Discord account, then search, queue, reorder and cont
 - Server "popular requests", recent plays, and a radio mode that keeps the music going when the queue runs out; songs members request always play before the radio picks
 
 **Lyrics**
-- Optional synced lyrics (off by default for each person), from [LRCLIB](https://lrclib.net)
-- Automatic timing for music videos with long intros, plus manual nudge and "sync now" controls for any member
+- Optional synced lyrics (off by default for each person) from [LRCLIB](https://lrclib.net), with built-in zero-dependency Traditional-to-Simplified Chinese fallback for better CJK match rates
+- Automatic timing for music videos with long intros or outros, plus manual nudge and "sync now" controls for any member
+- Optional OpenAI-compatible LLM title/artist extraction (configured via environment variables or `config/lyrics_llm.env`, disabled by default) to clean noisy MV titles and bilingual artist names, falling back automatically to rule-based matching
 
 **Built for phones and teams**
-- Installable as a phone app (PWA), with a layout made for one-handed use
-- Light and dark themes with a one-tap switch that remembers your choice
-- English and Traditional Chinese, with a per-person language switch
+- Installable as a phone app (PWA) with a one-handed layout, plus iPhone Dynamic Island and lock-screen media controls
+- Light/dark themes and English/Traditional Chinese UI, with per-person preferences remembered automatically
 - Stay signed in for 30 days; sessions are stored server-side and can be signed out everywhere
 - Owner pages for permissions, the autoplaylist and read-only maintenance status
 - Per-server settings: turn vote-to-skip off (anyone with skip permission skips instantly) and pick a fallback channel for web request notifications
-- YouTube cookies reload without restarting the bot, so music keeps playing
+- Voice disconnect recovery and mid-handshake reconnect grace protection, plus hot-reloading YouTube cookies without restarting playback
 
 <p align="center">
   <img src="docs/images/dashboard-mobile-overview.jpg" alt="Mobile playback controls" width="32%" />
@@ -215,25 +217,24 @@ Your settings, playlists and login sessions live in the mounted `config/` and `d
 - **The dashboard only accepts known services.** Links from services with a dedicated yt-dlp extractor (YouTube, YouTube Music, Spotify, SoundCloud, Bandcamp and others) and plain searches work. Generic websites, direct media URLs, IP addresses and private addresses are rejected, and each lookup has time and size limits (`ResolveTimeoutSeconds` and related keys in `web_dashboard.ini`).
 - **Discord commands keep upstream behavior.** `!play <url>` can still make the bot fetch any URL, including addresses on its own network. If people you don't know can use the bot, remove `generic` from `Extractors` for their group in `config/permissions.ini` (this blocks playback, though the bot may still fetch the URL once), or only give queue permissions to people you trust.
 - **Discord commands** are unchanged from upstream MusicBot, plus slash commands. See the [upstream command list](https://just-some-bots.github.io/MusicBot/using/commands/) and [`config/example_options.ini`](config/example_options.ini).
-- **Not using Docker?** You can still run it like upstream MusicBot (Python 3.10–3.13, ffmpeg, Deno) and enable the dashboard in `config/web_dashboard.ini`. See [docs/web-dashboard.md](docs/web-dashboard.md).
+- **Not using Docker?** This project is Docker-first (legacy bare-metal install scripts were removed in `v2.0.0`). To run it manually, install Python 3.12, Node 22+ (build the frontend via `cd frontend && npm ci && npm run build`), ffmpeg and Deno, then launch with `python3 run.py`. See [docs/web-dashboard.md](docs/web-dashboard.md).
 
 ## Project status
 
 See [CHANGELOG](CHANGELOG.md) for release changes.
 
-This is an **unofficial**, personal fork. It is not affiliated with Just-Some-Bots. One person maintains it in their spare time, on a best-effort basis, with no guaranteed response time.
+This is an **unofficial**, independently maintained project derived from Just-Some-Bots/MusicBot. Starting from `v2.0.0`, it transitioned into a standalone repository (the previous fork is archived at [chy1211/MusicBot-legacy](https://github.com/chy1211/MusicBot-legacy)). It is maintained by one person in their spare time on a best-effort basis, with no guaranteed response time.
 
-Upstream development has slowed down: its `dev` branch was last updated in March 2026, and `master` has not changed since November 2024. This fork builds on upstream `dev` and adds:
+Building on the classic MusicBot core, this project adds and maintains:
 
-- Python 3.12 and Deno, which current yt-dlp needs to play YouTube reliably
-- Slash commands
-- The web dashboard, Docker packaging and a Traditional Chinese translation
-
-Fixes that make sense for everyone are offered back upstream ([#2481](https://github.com/Just-Some-Bots/MusicBot/pull/2481), [#2482](https://github.com/Just-Some-Bots/MusicBot/pull/2482), [#2483](https://github.com/Just-Some-Bots/MusicBot/pull/2483)). If upstream becomes active again, this fork will follow it.
+- Python 3.12 and Deno for reliable YouTube extraction with current yt-dlp
+- Discord slash commands and voice reconnect recovery
+- A Vue 3 web dashboard, PWA/Dynamic Island support, synced lyrics and optional LLM title extraction
+- Docker-first multi-arch (amd64/arm64) packaging and Traditional Chinese localization
 
 ## Credits and license
 
-This project is a fork of [Just-Some-Bots/MusicBot](https://github.com/Just-Some-Bots/MusicBot), which provides the Discord bot itself. Many thanks to its authors and contributors. The web dashboard, Docker packaging and translations were added in this fork.
+This project is derived from [Just-Some-Bots/MusicBot](https://github.com/Just-Some-Bots/MusicBot), which provides the original Discord bot core. Many thanks to its authors and contributors. The web dashboard, Docker-first packaging, lyrics features and Traditional Chinese localization are developed and maintained here.
 
 Released under the [MIT License](LICENSE), the same license as upstream.
 
