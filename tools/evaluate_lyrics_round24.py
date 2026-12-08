@@ -10,7 +10,7 @@ import json
 from collections import Counter
 from pathlib import Path
 from unittest.mock import patch, AsyncMock
-from musicbot import web_dashboard_lyrics as current
+from musicbot.dashboard.lyrics import client as current
 
 FIXTURES = Path(__file__).resolve().parents[1] / "tests" / "fixtures"
 

@@ -4,8 +4,8 @@ import unittest
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
-from musicbot.web_dashboard_maintenance import last_stop
-from musicbot.web_dashboard_i18n import LANGUAGE, message
+from musicbot.dashboard.core.maintenance import last_stop
+from musicbot.dashboard.core.i18n import LANGUAGE, message
 from musicbot.bot import MusicBot
 
 SIGNAL = "[WARNING] Caught a signal from the OS: SIGTERM\n"

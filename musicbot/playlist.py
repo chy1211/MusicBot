@@ -436,7 +436,7 @@ class Playlist(EventEmitter, Serializable):
         """
         # Imported lazily to keep the core playlist's module initialization independent
         # of the dashboard. Radio metadata is already present before fill() adds it.
-        from .web_dashboard_radio import is_radio
+        from .dashboard.media.radio import is_radio
 
         def automatic(queued: EntryTypes) -> bool:
             return queued.from_auto_playlist or is_radio(queued)

@@ -5,7 +5,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
 from musicbot.spotify import Spotify
-from musicbot.web_dashboard_imports import parse_spotify_embed, fetch_spotify_embed, SPOTIFY_EMBED_LIMIT
+from musicbot.dashboard.media.imports import parse_spotify_embed, fetch_spotify_embed, SPOTIFY_EMBED_LIMIT
 
 class EmbedTests(unittest.IsolatedAsyncioTestCase):
     def fixture(self, entity=None):
@@ -31,7 +31,7 @@ class EmbedTests(unittest.IsolatedAsyncioTestCase):
         client = NS(make_api_req=AsyncMock(return_value={"type":"playlist","name":"No tracks"}),
                     aiosession=object())
         client.get_playlist = lambda ident: Spotify.get_playlist(client, ident)
-        with patch("musicbot.web_dashboard_imports.fetch_spotify_embed",
+        with patch("musicbot.dashboard.media.imports.fetch_spotify_embed",
                    AsyncMock(return_value=parse_spotify_embed(self.fixture(), "list123"))) as fallback:
             value = await Spotify.get_playlist_object_complete(client, "list123")
         self.assertEqual(value.track_urls, ["https://open.spotify.com/track/abc123"])
@@ -40,13 +40,13 @@ class EmbedTests(unittest.IsolatedAsyncioTestCase):
     async def test_api_success_does_not_fetch_embed_and_failure_preserves_original(self):
         value = parse_spotify_embed(self.fixture(), "list123")
         client = NS(make_api_req=AsyncMock(return_value=value), aiosession=object())
-        with patch("musicbot.web_dashboard_imports.fetch_spotify_embed", AsyncMock()) as fallback:
+        with patch("musicbot.dashboard.media.imports.fetch_spotify_embed", AsyncMock()) as fallback:
             self.assertEqual(await Spotify.get_playlist(client, "list123"), value)
             fallback.assert_not_awaited()
         for status in (401,403,404):
             error = RuntimeError(str(status))
             client.make_api_req.side_effect = error
-            with patch("musicbot.web_dashboard_imports.fetch_spotify_embed", AsyncMock(side_effect=ValueError())):
+            with patch("musicbot.dashboard.media.imports.fetch_spotify_embed", AsyncMock(side_effect=ValueError())):
                 with self.assertRaises(RuntimeError) as caught:
                     await Spotify.get_playlist(client, "list123")
                 self.assertIs(caught.exception, error)

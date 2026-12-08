@@ -12,7 +12,7 @@ from yt_dlp.utils import (  # type: ignore[import-untyped]
     YoutubeDLError,
 )
 
-from .web_dashboard_extraction import playback_context
+from .dashboard.media.extraction import playback_context
 
 from .constructs import Serializable
 from .downloader import YtdlpResponseDict, strip_caption_data

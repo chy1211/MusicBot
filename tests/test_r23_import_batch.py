@@ -1,6 +1,6 @@
 """R23 batch import semantics, using no database/network or fake timing sleeps."""
 import unittest
-from musicbot.web_dashboard_import_batch import append_preview_tracks
+from musicbot.dashboard.media.import_batch import append_preview_tracks
 
 
 def make_track(raw):

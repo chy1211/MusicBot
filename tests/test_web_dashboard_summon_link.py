@@ -2,7 +2,7 @@
 import types
 import unittest
 
-from musicbot.web_dashboard import summon_dashboard_url
+from musicbot.dashboard.server import summon_dashboard_url
 
 
 def bot_with(**config):

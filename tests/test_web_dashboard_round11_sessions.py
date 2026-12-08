@@ -8,8 +8,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 from aiohttp.test_utils import make_mocked_request
 import test_web_dashboard_discord as fixtures
-from musicbot.web_dashboard import Dashboard
-from musicbot.web_dashboard_sessions import SessionStore
+from musicbot.dashboard.server import Dashboard
+from musicbot.dashboard.auth.sessions import SessionStore
 
 class Sessions(unittest.IsolatedAsyncioTestCase):
     asyncSetUp=fixtures.DiscordTests.asyncSetUp

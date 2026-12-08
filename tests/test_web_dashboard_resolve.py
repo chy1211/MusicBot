@@ -234,7 +234,7 @@ class ResolveTests(unittest.IsolatedAsyncioTestCase):
             await real(**kwargs)
             raise RuntimeError("after enqueue")
         self.bot.cmd_play = partial
-        with self.assertLogs("musicbot.web_dashboard", level="ERROR"):
+        with self.assertLogs("musicbot.dashboard.server", level="ERROR"):
             await self.call(BASE + "play", self.confirm(song), status=500)
         await self.call(BASE + "play", self.confirm(song), status=409)
         self.assertEqual(len(self.bot.player.playlist.entries), 4)

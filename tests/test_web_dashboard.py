@@ -19,7 +19,7 @@ from musicbot.constructs import ErrorResponse
 from musicbot.downloader import YtdlpResponseDict
 from musicbot.exceptions import PermissionsError
 from musicbot.playlist import Playlist
-from musicbot.web_dashboard import Dashboard, DashboardConfig, start_dashboard
+from musicbot.dashboard.server import Dashboard, DashboardConfig, start_dashboard
 
 HEADERS = {"X-MusicBot-Dashboard": "1", "X-Dashboard-Language": "zh-TW"}
 BASE = "/api/guilds/1/"
@@ -420,7 +420,7 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_request_exceptions_are_logged_and_bot_continues(self):
         self.bot.cmd_pause = AsyncMock(side_effect=RuntimeError("injected"))
-        with self.assertLogs("musicbot.web_dashboard", level="ERROR") as logs:
+        with self.assertLogs("musicbot.dashboard.server", level="ERROR") as logs:
             body = await self.call(BASE + "pause", {}, status=500)
         self.assertNotIn("injected", body["error"])
         self.assertTrue(logs.output)
@@ -429,19 +429,19 @@ class DashboardTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_state_and_serialization_errors_are_contained(self):
         self.bot.get_player_in = lambda guild: 1 / 0
-        with self.assertLogs("musicbot.web_dashboard", level="ERROR"):
+        with self.assertLogs("musicbot.dashboard.server", level="ERROR"):
             await self.call(BASE + "state", method="GET", status=500)
         self.bot.get_player_in = lambda guild: self.bot.player
         self.bot.serialize_queue.side_effect = OSError("disk unavailable")
-        with self.assertLogs("musicbot.web_dashboard", level="ERROR"):
+        with self.assertLogs("musicbot.dashboard.server", level="ERROR"):
             await self.call(BASE + "queue/shuffle", {"revision": await self.rev()}, status=500)
         await self.call(BASE + "state", method="GET")
 
 
     async def test_error_translation_failure_is_also_contained(self):
         self.bot.cmd_pause = AsyncMock(side_effect=PermissionsError("Denied"))
-        with patch("musicbot.web_dashboard.denial_text", side_effect=RuntimeError("translation")), self.assertLogs(
-                "musicbot.web_dashboard", level="ERROR"):
+        with patch("musicbot.dashboard.server.denial_text", side_effect=RuntimeError("translation")), self.assertLogs(
+                "musicbot.dashboard.server", level="ERROR"):
             await self.call(BASE + "pause", {}, status=500)
         await self.call(BASE + "state", method="GET")
 
@@ -481,7 +481,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
                           "[WebDashboard]\nEnabled=yes\nHost=\n",
                           "[WebDashboard]\nEnabled=yes\nSECRET_LINE_DO_NOT_LOG"):
                 path.write_text(text)
-                with self.assertLogs("musicbot.web_dashboard", level="ERROR") as logs:
+                with self.assertLogs("musicbot.dashboard.server", level="ERROR") as logs:
                     self.assertIsNone(await start_dashboard(FakeBot(), path))
                 self.assertNotIn("SECRET_LINE_DO_NOT_LOG", str(logs.output))
 
@@ -492,7 +492,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
             with patch.object(Dashboard, "start", new_callable=AsyncMock,
                               side_effect=OSError("bind failed")), patch.object(
                     Dashboard, "close", new_callable=AsyncMock) as close:
-                with self.assertLogs("musicbot.web_dashboard", level="ERROR"):
+                with self.assertLogs("musicbot.dashboard.server", level="ERROR"):
                     self.assertIsNone(await start_dashboard(FakeBot(), path))
                 close.assert_awaited_once()
 
@@ -517,7 +517,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
             with tempfile.TemporaryDirectory() as directory:
                 path = Path(directory) / "web_dashboard.ini"
                 path.write_text(f"[WebDashboard]\nEnabled=yes\nPort={port}\n")
-                with self.assertLogs("musicbot.web_dashboard", level="ERROR"):
+                with self.assertLogs("musicbot.dashboard.server", level="ERROR"):
                     self.assertIsNone(await start_dashboard(FakeBot(), path))
         finally:
             await first.close()
@@ -525,7 +525,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
     async def test_bot_start_stop_hooks_and_failure_isolation(self):
         bot = FakeBot()
         close = AsyncMock()
-        with patch("musicbot.web_dashboard.start_dashboard", new_callable=AsyncMock,
+        with patch("musicbot.dashboard.server.start_dashboard", new_callable=AsyncMock,
                    return_value=NS(close=close)) as start:
             await bot._start_web_dashboard()
             start.assert_awaited_once()
@@ -540,7 +540,7 @@ class LifecycleTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_bot_start_hook_contains_imported_helper_failure(self):
         bot = FakeBot()
-        with patch("musicbot.web_dashboard.start_dashboard", new_callable=AsyncMock,
+        with patch("musicbot.dashboard.server.start_dashboard", new_callable=AsyncMock,
                    side_effect=RuntimeError("initialization")), self.assertLogs(
                        "musicbot.bot", level="ERROR"):
             await bot._start_web_dashboard()

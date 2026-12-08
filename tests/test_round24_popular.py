@@ -6,7 +6,7 @@ import asyncio
 import datetime as dt
 import tempfile
 import unittest
-from musicbot.web_dashboard_stats import PopularityStore, normalized_url
+from musicbot.dashboard.core.stats import PopularityStore, normalized_url
 
 
 class Popular180Tests(unittest.IsolatedAsyncioTestCase):

@@ -10,8 +10,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock
 import test_web_dashboard as base
 import test_web_dashboard_discord as identity
-from musicbot.web_dashboard_lyrics import LyricsClient, result
-from musicbot.web_dashboard_lyrics_store import LyricsStore, video_id
+from musicbot.dashboard.lyrics.client import LyricsClient, result
+from musicbot.dashboard.lyrics.store import LyricsStore, video_id
 from test_web_dashboard import BASE
 
 KEY="abcdefghijk"

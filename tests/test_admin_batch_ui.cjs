@@ -20,7 +20,7 @@ test('save controls require loaded and dirty state',()=>{
  assert.match(logic,/voteSkipLoaded\.value=false/);
 });
 test('no public metadata extraction required to render playlist',()=>{
- const code=read('musicbot/web_dashboard_admin.py');
+ const code=read('musicbot/dashboard/core/admin.py');
  assert.match(code,/self\.recent_history/);
  assert.match(code,/"known": bool\(valid_title\)/);
  assert.match(code,/"thumbnail":\s*\(?public_url/);

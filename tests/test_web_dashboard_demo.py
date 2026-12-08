@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock
 from aiohttp import CookieJar
 from aiohttp.test_utils import TestClient, TestServer
 
-from musicbot.web_dashboard import DashboardConfig
+from musicbot.dashboard.server import DashboardConfig
 from tools.dashboard_demo import DemoBot, DemoDashboard
 
 HEADERS = {"X-MusicBot-Dashboard": "1", "X-Dashboard-Language": "zh-TW"}

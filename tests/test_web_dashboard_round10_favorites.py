@@ -1,7 +1,7 @@
 import json
 import unittest
 import test_web_dashboard_library as fixtures
-from musicbot.web_dashboard_library import song
+from musicbot.dashboard.core.library import song
 
 class FavoritesTests(unittest.IsolatedAsyncioTestCase):
     asyncSetUp=fixtures.LibraryTests.asyncSetUp

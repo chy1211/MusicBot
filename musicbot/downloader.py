@@ -33,7 +33,7 @@ from .i18n import _L
 from .spotify import Spotify
 from .utils import check_extractor
 from .ytdlp_cookies import CookieYtdlClients
-from .web_dashboard_extraction import (WEB_EXTRACTION, DashboardYoutubeDL, check_subject,
+from .dashboard.media.extraction import (WEB_EXTRACTION, DashboardYoutubeDL, check_subject,
     RESOLUTION_BUDGET, WEB_POOL, new_budget, run_extraction_process, youtube_playlist_subject,
     UnsupportedDashboardURL, SEARCH as PROVIDER_SEARCH)
 
@@ -555,7 +555,7 @@ class Downloader:
             song_subject = guarded_media_subject(song_subject)
         # Only a dashboard confirmation installs this scope. Misses acquire
         # resolution admission before any provider/local/Spotify work can run.
-        from .web_dashboard_preview import PREVIEW_EXTRACTION
+        from .dashboard.media.preview import PREVIEW_EXTRACTION
         preview = PREVIEW_EXTRACTION.get()
         if preview is not None and preview.owns_current_task():
             return await preview.extract(self, song_subject, args, kwargs)

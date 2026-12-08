@@ -12,7 +12,7 @@ import test_web_dashboard as base
 import test_web_dashboard_discord as identity
 from musicbot.downloader import YtdlpResponseDict
 from musicbot.playlist import Playlist
-from musicbot.web_dashboard_radio import RadioService, is_radio
+from musicbot.dashboard.media.radio import RadioService, is_radio
 
 logging.Logger.noise = logging.Logger.debug
 logging.Logger.everything = logging.Logger.debug

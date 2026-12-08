@@ -47,6 +47,6 @@ test('both history/popular hearts toggle the Favorites playlist, not open save m
 test('180 days is default across frontend, API and bounded popularity store',()=>{
  assert.match(read('frontend/src/composables/usePopular.ts'),/const period = ref<Period>\('180'\)/);
  assert.match(read('frontend/src/views/PopularView.vue'),/<option value="180">/);
- assert.match(read('musicbot/dashboard_backend/state.py'),/request.query.get\("period", "180"\)/);
- assert.match(read('musicbot/web_dashboard_stats.py'),/"180": 179/);
+ assert.match(read('musicbot/dashboard/routes/state.py'),/request.query.get\("period", "180"\)/);
+ assert.match(read('musicbot/dashboard/core/stats.py'),/"180": 179/);
 });

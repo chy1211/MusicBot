@@ -1,6 +1,6 @@
 """Offline search ranking tests."""
 import unittest
-from musicbot import web_dashboard_search_quality as quality
+from musicbot.dashboard.media import search_quality as quality
 
 
 def video(vid, title, artist='', allowed=True, extra=''):

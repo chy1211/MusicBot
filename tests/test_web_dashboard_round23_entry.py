@@ -83,12 +83,12 @@ from pathlib import Path
 from unittest.mock import AsyncMock, Mock, patch
 from musicbot.downloader import Downloader
 from musicbot.exceptions import MusicbotException
-from musicbot.web_dashboard import APIError
-from musicbot.web_dashboard_extraction import (
+from musicbot.dashboard.server import APIError
+from musicbot.dashboard.media.extraction import (
     WEB_POOL, DashboardYoutubeDL, UnsupportedDashboardURL,
     check_subject, normalize_query,
 )
-from musicbot.web_dashboard_imports import source_url
+from musicbot.dashboard.media.imports import source_url
 import test_web_dashboard_library as library_fixtures
 
 

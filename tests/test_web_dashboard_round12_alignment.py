@@ -11,8 +11,8 @@ import wave
 from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import Mock, AsyncMock, patch
-from musicbot.web_dashboard_lyrics_store import LyricsStore
-from musicbot.web_dashboard_lyrics_alignment import (
+from musicbot.dashboard.lyrics.store import LyricsStore
+from musicbot.dashboard.lyrics.alignment import (
     AlignmentService, envelope, correlate, pcm, parse_silence,
     official_candidate, _worker, UNCERTAIN)
 
@@ -72,7 +72,7 @@ class SignalTests(unittest.TestCase):
         source=NS(params={"cookiefile":"NEVER_READ","proxy":"configured-exit"})
         with tempfile.TemporaryDirectory(prefix="musicbot-webtest-worker-") as directory:
             file=Path(directory)/"mv.wav";file.write_bytes(b"not needed")
-            with patch("yt_dlp.YoutubeDL",FakeYDL),patch("musicbot.web_dashboard_lyrics_alignment.os.setsid"),patch("musicbot.web_dashboard_lyrics_alignment.silence",return_value=7) as silence:
+            with patch("yt_dlp.YoutubeDL",FakeYDL),patch("musicbot.dashboard.lyrics.alignment.os.setsid"),patch("musicbot.dashboard.lyrics.alignment.silence",return_value=7) as silence:
                 _worker(pipe,source,{"title":"Song","artist":"Singer","duration":180},str(file),directory)
             self.assertEqual(pipe.send.call_args.args[0]["source"],"silence")
             self.assertEqual(pipe.send.call_args.args[0]["offset"],7)
@@ -131,7 +131,7 @@ class JobTests(unittest.IsolatedAsyncioTestCase):
             processes.append(proc);return proc
         # Allow process creation on a loaded runner; still kill the 10s worker.
         self.service.TIMEOUT=.5
-        with patch("musicbot.web_dashboard_lyrics_alignment.asyncio.create_subprocess_exec",side_effect=blocked):
+        with patch("musicbot.dashboard.lyrics.alignment.asyncio.create_subprocess_exec",side_effect=blocked):
             await self.service.request(self.bot,self.entry,self.lyrics)
             await self.drain()
         self.assertEqual(len(processes),1)

@@ -2,8 +2,8 @@ import unittest
 from unittest.mock import patch
 
 from musicbot.zh_conv import to_simplified
-from musicbot.web_dashboard_lyrics import LyricsClient, metadata, MATCH_STRATEGY_VERSION
-from musicbot.web_dashboard_lyrics_alignment import official_candidate, similar
+from musicbot.dashboard.lyrics.client import LyricsClient, metadata, MATCH_STRATEGY_VERSION
+from musicbot.dashboard.lyrics.alignment import official_candidate, similar
 
 
 class LyricsImprovementsTests(unittest.IsolatedAsyncioTestCase):

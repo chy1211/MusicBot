@@ -5,7 +5,7 @@ import unittest
 from unittest.mock import patch, Mock
 
 from yt_dlp.extractor.common import InfoExtractor
-from musicbot.web_dashboard_extraction import (
+from musicbot.dashboard.media.extraction import (
     WEB_EXTRACTION, DashboardYoutubeDL, UnsupportedDashboardURL, normalize_query,
 )
 import test_web_dashboard as fixtures
@@ -81,7 +81,7 @@ class ExtractionPolicyTests(unittest.TestCase):
     def test_dedicated_nested_generic_redirect_is_denied(self):
         for target in UNSAFE:
             with self.subTest(target=target), patch(
-                    'musicbot.web_dashboard_extraction.dedicated_extractors', return_value=(FakeServiceIE,)):
+                    'musicbot.dashboard.media.extraction.dedicated_extractors', return_value=(FakeServiceIE,)):
                 with DashboardYoutubeDL({'quiet': True}) as client:
                     fake = FakeServiceIE(); fake.target = target
                     client.add_info_extractor(fake)
@@ -91,7 +91,7 @@ class ExtractionPolicyTests(unittest.TestCase):
                         network.assert_not_called()
 
     def test_normal_public_service_extracts_with_mock(self):
-        with patch('musicbot.web_dashboard_extraction.dedicated_extractors', return_value=(FakeServiceIE,)):
+        with patch('musicbot.dashboard.media.extraction.dedicated_extractors', return_value=(FakeServiceIE,)):
             with DashboardYoutubeDL({'quiet': True}) as client:
                 client.add_info_extractor(FakeServiceIE())
                 with patch.object(client, 'urlopen', side_effect=AssertionError('network')):
@@ -153,11 +153,11 @@ import time
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 from yt_dlp.networking.common import Response
-from musicbot.web_dashboard_extraction import (
+from musicbot.dashboard.media.extraction import (
     BudgetResponse, ExtractionBudget, ExtractionBudgetExceeded, RESOLUTION_BUDGET,
     run_extraction_process, bounded_json,
 )
-from musicbot.web_dashboard import DashboardConfig
+from musicbot.dashboard.server import DashboardConfig
 from musicbot.downloader import YtdlpResponseDict
 
 
@@ -224,7 +224,7 @@ def fake(self, url):
     assert any(c.name == 'test_cookie' and c.value == 'fake_value' for c in self._downloader.cookiejar)
     return {'id':'abc12345678','title':'Public song','url':'https://cdn.example/song.mp3','ext':'mp3'}
 YoutubeIE._real_extract = fake
-from musicbot.web_dashboard_extract_worker import main
+from musicbot.dashboard.media.extract_worker import main
 main()
 """
         budget = ExtractionBudget(timeout=5)
@@ -341,8 +341,8 @@ class HardDeadlineEntryTests(unittest.IsolatedAsyncioTestCase):
 
 class WarmWorkerTests(unittest.IsolatedAsyncioTestCase):
     async def test_warm_workers_reuse_success_and_replace_timeout_without_blocking_next_job(self):
-        from musicbot.web_dashboard_extraction import DashboardExtractionPool
-        import musicbot.web_dashboard_extraction as module
+        from musicbot.dashboard.media.extraction import DashboardExtractionPool
+        import musicbot.dashboard.media.extraction as module
         code = """
 import time
 from yt_dlp.extractor.youtube import YoutubeIE
@@ -350,7 +350,7 @@ def fake(self, url):
     if 'slow0000000' in url: time.sleep(60)
     return {'id':'abc12345678','title':'Public song','url':'https://cdn.example/song.mp3','ext':'mp3'}
 YoutubeIE._real_extract = fake
-from musicbot.web_dashboard_extract_worker import main
+from musicbot.dashboard.media.extract_worker import main
 main()
 """
         real_spawn = asyncio.create_subprocess_exec
@@ -390,7 +390,7 @@ class WorkerRoutingTests(unittest.IsolatedAsyncioTestCase):
         from types import SimpleNamespace
         from unittest.mock import AsyncMock
         from musicbot.downloader import Downloader
-        from musicbot.web_dashboard_extraction import WEB_POOL
+        from musicbot.dashboard.media.extraction import WEB_POOL
         pool = SimpleNamespace(run=AsyncMock(return_value={'title':'Public'}))
         token = WEB_POOL.set(pool)
         try:
@@ -413,7 +413,7 @@ class NativeSearchPlaybackMetadataTests(unittest.IsolatedAsyncioTestCase):
         from types import SimpleNamespace as NS
         from unittest.mock import AsyncMock
         from musicbot.downloader import Downloader
-        from musicbot.web_dashboard_extraction import WEB_POOL
+        from musicbot.dashboard.media.extraction import WEB_POOL
 
         clients = NS(options={"extract_flat": "in_playlist", "noplaylist": True},
                      snapshot=lambda refresh: (NS(cookiejar=[]), NS(cookiejar=[])))
@@ -442,7 +442,7 @@ class PlaybackContextTests(unittest.IsolatedAsyncioTestCase):
     async def test_background_media_download_does_not_inherit_web_parse_deadline(self):
         from types import SimpleNamespace
         from musicbot.entry import BasePlaylistEntry
-        from musicbot.web_dashboard_extraction import WEB_POOL
+        from musicbot.dashboard.media.extraction import WEB_POOL
         seen = []
         async def download():
             seen.append((WEB_EXTRACTION.get(), RESOLUTION_BUDGET.get(), WEB_POOL.get()))

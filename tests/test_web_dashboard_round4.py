@@ -9,7 +9,7 @@ import test_web_dashboard_discord as discord
 from test_web_dashboard import BASE
 from musicbot.downloader import YtdlpResponseDict
 from musicbot.exceptions import PermissionsError
-from musicbot.web_dashboard import CONFIRMED_ENTRY_CHECK, public_url
+from musicbot.dashboard.server import CONFIRMED_ENTRY_CHECK, public_url
 
 
 def playlist(bot, count=5, blocked=()):

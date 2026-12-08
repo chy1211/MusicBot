@@ -4,7 +4,7 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
-from musicbot.web_dashboard_maintenance import build_info, inspect_status
+from musicbot.dashboard.core.maintenance import build_info, inspect_status
 
 
 class BuildInfoTests(unittest.TestCase):
@@ -43,7 +43,7 @@ class BuildInfoTests(unittest.TestCase):
     def test_maintenance_reads_image_file(self):
         expected = dict(commit="3aeb06fb", time="2026-10-26T04:34:56+00:00", branch="dev")
         self.path.write_text(json.dumps(expected))
-        with patch("musicbot.web_dashboard_maintenance.BUILD_INFO_PATH", self.path):
+        with patch("musicbot.dashboard.core.maintenance.BUILD_INFO_PATH", self.path):
             status = inspect_status(self.root / "absent-cookie", self.root / "absent-host", self.root)
         self.assertEqual(status["build_info"], expected)
         self.assertEqual(status["dashboard_version"], expected["commit"])

@@ -11,9 +11,9 @@ import time
 import unittest
 from unittest.mock import patch
 
-from musicbot.web_dashboard_library import PlaylistStore
-from musicbot.web_dashboard_lyrics_store import LyricsStore
-from musicbot.web_dashboard_spotify import SpotifyLookup
+from musicbot.dashboard.core.library import PlaylistStore
+from musicbot.dashboard.lyrics.store import LyricsStore
+from musicbot.dashboard.media.spotify import SpotifyLookup
 from musicbot.downloader import guarded_media_subject
 from musicbot.exceptions import ExtractionError
 
@@ -48,7 +48,7 @@ class PlaylistTransactions(unittest.IsolatedAsyncioTestCase):
     async def test_slow_fsync_does_not_block_other_coroutines(self):
         with tempfile.TemporaryDirectory() as root:
             store = PlaylistStore(root)
-            from musicbot import web_dashboard_library as module
+            from musicbot.dashboard.core import library as module
             writing, release = threading.Event(), threading.Event()
             original = module.atomic_write
 
@@ -72,7 +72,7 @@ class PlaylistTransactions(unittest.IsolatedAsyncioTestCase):
     async def test_cancelled_request_keeps_lock_until_worker_finished(self):
         with tempfile.TemporaryDirectory() as root:
             store = PlaylistStore(root)
-            from musicbot import web_dashboard_library as module
+            from musicbot.dashboard.core import library as module
             writing, release = threading.Event(), threading.Event()
             original = module.atomic_write
             def held_write(path, content):

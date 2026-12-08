@@ -8,10 +8,10 @@ from unittest.mock import AsyncMock, patch
 from aiohttp import web
 from aiohttp.test_utils import TestServer
 
-from musicbot.web_dashboard_lyrics import LyricsClient, MATCH_STRATEGY_VERSION, clean_metadata
-from musicbot.web_dashboard_lyrics_llm import clear_llm_cache, extract_metadata_with_llm
-from musicbot.web_dashboard_lyrics_alignment import AlignmentService, official_candidate
-from musicbot.web_dashboard_lyrics_store import LyricsStore
+from musicbot.dashboard.lyrics.client import LyricsClient, MATCH_STRATEGY_VERSION, clean_metadata
+from musicbot.dashboard.lyrics.llm import clear_llm_cache, extract_metadata_with_llm
+from musicbot.dashboard.lyrics.alignment import AlignmentService, official_candidate
+from musicbot.dashboard.lyrics.store import LyricsStore
 
 
 class LyricsV124Tests(unittest.IsolatedAsyncioTestCase):
@@ -64,7 +64,7 @@ class LyricsV124Tests(unittest.IsolatedAsyncioTestCase):
                     encoding="utf-8",
                 )
                 with patch.dict(os.environ, {"MUSICBOT_LYRICS_LLM_ENV_FILE": str(env_file)}, clear=False), \
-                     patch("musicbot.web_dashboard_lyrics.LRCLIB_ROOT", str(server.make_url("/api"))):
+                     patch("musicbot.dashboard.lyrics.client.LRCLIB_ROOT", str(server.make_url("/api"))):
                     client = LyricsClient()
                     client.MIN_INTERVAL = 0
                     res = await client.lookup("陳奕迅 Eason Chan《十年(國) [OT : 明年今日]》Official MV", "滾石唱片", 205)

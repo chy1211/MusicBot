@@ -6,8 +6,8 @@ import unittest
 from unittest.mock import AsyncMock, patch
 from aiohttp import web, ClientConnectionError
 from aiohttp.test_utils import TestServer
-from musicbot.web_dashboard_lyrics import LyricsClient, result, clean_metadata, metadata
-from musicbot.web_dashboard_lyrics_store import LyricsStore
+from musicbot.dashboard.lyrics.client import LyricsClient, result, clean_metadata, metadata
+from musicbot.dashboard.lyrics.store import LyricsStore
 
 class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
     async def test_503_then_success_and_retry_after_does_not_block_other_song(self):
@@ -22,7 +22,7 @@ class ReliabilityTests(unittest.IsolatedAsyncioTestCase):
             return web.json_response([{"trackName":song,"duration":180,"plainLyrics":"First line"}])
         app = web.Application(); app.router.add_get("/api/search", provider)
         async with TestServer(app) as server:
-            with patch("musicbot.web_dashboard_lyrics.LRCLIB_ROOT", str(server.make_url("/api"))):
+            with patch("musicbot.dashboard.lyrics.client.LRCLIB_ROOT", str(server.make_url("/api"))):
                 client = LyricsClient(); client.MIN_INTERVAL = 0
                 self.assertEqual((await client.lookup("Retry","",180))["status"], "plain")
                 self.assertEqual(calls.count("Retry"), 2)

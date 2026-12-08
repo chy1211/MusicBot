@@ -4,8 +4,8 @@ import argparse
 import asyncio
 import signal
 from pathlib import Path
-import musicbot.web_dashboard as web_dashboard
-from musicbot.web_dashboard import DashboardConfig
+import musicbot.dashboard.server as web_dashboard
+from musicbot.dashboard.server import DashboardConfig
 from tools.dashboard_demo import DemoBot, DemoDashboard, cover
 
 ROOT = Path(__file__).resolve().parents[1]

@@ -11,7 +11,7 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from musicbot.cache_integrity import cache_verdict, mark_complete
 from musicbot.entry import URLPlaylistEntry
-from musicbot.web_dashboard_reuse import CompleteInfoCache
+from musicbot.dashboard.media.reuse import CompleteInfoCache
 from test_dashboard_preview_reuse import install_downloader, URL
 import test_dashboard_preview_reuse as preview_fixtures
 import test_web_dashboard as fixtures

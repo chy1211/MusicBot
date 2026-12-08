@@ -6,10 +6,10 @@ import json
 import unittest
 from types import SimpleNamespace as NS
 
-from musicbot.dashboard_backend.resolve import DashboardResolveRoutes
-from musicbot.dashboard_backend.resolution_queue import ResolutionQueue
-from musicbot.web_dashboard import APIError, RESOLUTION_BUDGET, CONFIRMED_ENTRY_CHECK
-from musicbot.web_dashboard_i18n import LANGUAGE, message
+from musicbot.dashboard.routes.resolve import DashboardResolveRoutes
+from musicbot.dashboard.routes.resolution_queue import ResolutionQueue
+from musicbot.dashboard.server import APIError, RESOLUTION_BUDGET, CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.core.i18n import LANGUAGE, message
 import test_web_dashboard_imports as imports
 
 
@@ -198,7 +198,7 @@ class QueueTests(unittest.IsolatedAsyncioTestCase):
         operation = never()
         # Grant synchronously while deliberately cancelling before the new task
         # can execute its first instruction (the execute() finally cannot run).
-        from musicbot.dashboard_backend.resolution_queue import ResolutionJob
+        from musicbot.dashboard.routes.resolution_queue import ResolutionJob
         loop = asyncio.get_running_loop()
         job = ResolutionJob(1,1,'',1,loop.time()+15,loop.create_future(),
             operation,contextvars.copy_context(),1,'m0423')

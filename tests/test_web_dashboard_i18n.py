@@ -1,8 +1,8 @@
 import json,unittest,asyncio
 from pathlib import Path
 from aiohttp.test_utils import TestClient,TestServer
-from musicbot.web_dashboard import Dashboard,DashboardConfig
-from musicbot.web_dashboard_i18n import LANGUAGE,message
+from musicbot.dashboard.server import Dashboard,DashboardConfig
+from musicbot.dashboard.core.i18n import LANGUAGE,message
 from tools.check_dashboard_i18n import check
 from test_web_dashboard import FakeBot
 class CatalogTests(unittest.TestCase):
@@ -12,7 +12,7 @@ class CatalogTests(unittest.TestCase):
         try:self.assertEqual(message("m0399",p0="{p1}",p1=0,p2=10),"{p1} must be an integer between 0 and 10.")
         finally:LANGUAGE.reset(token)
     def test_unknown_exception_is_hidden(self):
-        from musicbot.web_dashboard import denial_text
+        from musicbot.dashboard.server import denial_text
         self.assertNotIn("FAKE_SECRET",denial_text("FAKE_SECRET 中文 extractor URL"))
     def test_gettext_notifications_and_summon_in_both_languages(self):
         import tempfile,gettext

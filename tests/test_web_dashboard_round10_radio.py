@@ -13,9 +13,9 @@ import test_web_dashboard as base
 import test_web_dashboard_discord as identity
 from musicbot.bot import MusicBot
 from musicbot.downloader import YtdlpResponseDict
-from musicbot.web_dashboard import requester
-from musicbot.web_dashboard_radio import RadioService, EmptyQueueStore, DEFAULT, is_radio
-from musicbot.web_dashboard_stats import PopularityStore
+from musicbot.dashboard.server import requester
+from musicbot.dashboard.media.radio import RadioService, EmptyQueueStore, DEFAULT, is_radio
+from musicbot.dashboard.core.stats import PopularityStore
 from test_web_dashboard import BASE
 
 logging.Logger.everything = logging.Logger.debug
@@ -129,7 +129,7 @@ class RadioTests(unittest.IsolatedAsyncioTestCase):
     async def test_failure_and_hook_exception_fall_back(self):
         await self.mode()
         self.bot.downloader.extract_public_playlist.side_effect=RuntimeError("PRIVATE_PROVIDER")
-        with self.assertLogs("musicbot.web_dashboard_radio",level="WARNING") as logs:
+        with self.assertLogs("musicbot.dashboard.media.radio",level="WARNING") as logs:
             await self.finish()
         self.assertNotIn("PRIVATE_PROVIDER"," ".join(logs.output))
         self.assertEqual([e.title for e in self.player.playlist.entries],["Legacy"])
@@ -190,7 +190,7 @@ class RadioTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(await self.service.fill(self.player,settings))
         async def timeout(coro,seconds):
             self.assertEqual(seconds,20);coro.close();raise asyncio.TimeoutError()
-        with patch("musicbot.web_dashboard_radio.asyncio.wait_for",side_effect=timeout):
+        with patch("musicbot.dashboard.media.radio.asyncio.wait_for",side_effect=timeout):
             self.assertFalse(await self.service.fill(self.player,settings))
 
     async def test_corrupt_settings_fallback_without_overwrite(self):

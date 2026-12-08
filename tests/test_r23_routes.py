@@ -2,7 +2,7 @@
 import unittest,time,copy
 from unittest.mock import patch
 import test_web_dashboard_imports as original
-from musicbot.web_dashboard_library import song
+from musicbot.dashboard.core.library import song
 
 class BatchRoutes(unittest.IsolatedAsyncioTestCase):
     asyncSetUp=original.ImportTests.asyncSetUp
@@ -61,7 +61,7 @@ class BatchRoutes(unittest.IsolatedAsyncioTestCase):
 
     async def test_storage_failure_keeps_preview_and_original_file(self):
         p=await self.setup_preview(1);before=await self.library()
-        with patch('musicbot.web_dashboard_library.atomic_write',side_effect=OSError('synthetic disk failure')):
+        with patch('musicbot.dashboard.core.library.atomic_write',side_effect=OSError('synthetic disk failure')):
             await self.append(p,status=500)
         self.assertEqual(await self.library(),before);self.assertIn(p['preview_id'],self.dashboard.import_previews)
         self.assertEqual((await self.append(p))['added'],2)

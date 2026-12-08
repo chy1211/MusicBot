@@ -9,7 +9,7 @@ import test_web_dashboard_admin as admin
 import test_web_dashboard_discord as identity
 from test_web_dashboard import BASE
 from musicbot.permissions import Permissions
-from musicbot.web_dashboard_permissions import replace_value
+from musicbot.dashboard.auth.permissions import replace_value
 
 PERMS = BASE + "admin/permissions"
 RAW = (b"# Keep this exact\r\n[Default]\r\n  MaxSongs  =  3  \r\n"
@@ -96,7 +96,7 @@ class PermissionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_parser_failure_keeps_file_memory_and_drops_temp(self):
         old = self.bot.permissions
-        with patch("musicbot.web_dashboard_permissions.Permissions", side_effect=ValueError("SECRET PATH")):
+        with patch("musicbot.dashboard.auth.permissions.Permissions", side_effect=ValueError("SECRET PATH")):
             result = await self.edit(status=400)
         self.assertNotIn("SECRET", str(result))
         self.assertEqual(self.path.read_bytes(), RAW)
@@ -112,7 +112,7 @@ class PermissionTests(unittest.IsolatedAsyncioTestCase):
             if count == 2:
                 raise ValueError("do not expose")
             return Permissions(path)
-        with patch("musicbot.web_dashboard_permissions.Permissions", side_effect=parse):
+        with patch("musicbot.dashboard.auth.permissions.Permissions", side_effect=parse):
             await self.edit(status=500)
         self.assertEqual(count, 2)
         self.assertEqual(self.path.read_bytes(), RAW)
@@ -127,7 +127,7 @@ class PermissionTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_replace_failure_keeps_original_and_memory(self):
         old = self.bot.permissions
-        with patch("musicbot.web_dashboard_permissions.os.replace", side_effect=OSError()):
+        with patch("musicbot.dashboard.auth.permissions.os.replace", side_effect=OSError()):
             await self.edit(status=500)
         self.assertEqual(self.path.read_bytes(), RAW)
         self.assertIs(self.bot.permissions, old)
@@ -142,7 +142,7 @@ class PermissionTests(unittest.IsolatedAsyncioTestCase):
             if calls == 3:
                 raise OSError()
             return real(fd)
-        with patch("musicbot.web_dashboard_permissions.os.fsync", side_effect=fsync):
+        with patch("musicbot.dashboard.auth.permissions.os.fsync", side_effect=fsync):
             await self.edit(status=500)
         self.assertEqual(self.path.read_bytes(), RAW)
 
@@ -152,12 +152,12 @@ class PermissionTests(unittest.IsolatedAsyncioTestCase):
             value = Permissions(path)
             self.path.write_bytes(edited)
             return value
-        with patch("musicbot.web_dashboard_permissions.Permissions", side_effect=parse):
+        with patch("musicbot.dashboard.auth.permissions.Permissions", side_effect=parse):
             await self.edit(status=409)
         self.assertEqual(self.path.read_bytes(), edited)
 
     async def test_backup_failure_aborts_before_edit(self):
-        with patch("musicbot.web_dashboard_admin.backup_file", side_effect=OSError()):
+        with patch("musicbot.dashboard.core.admin.backup_file", side_effect=OSError()):
             await self.edit(status=500)
         self.assertEqual(self.path.read_bytes(), RAW)
 
@@ -170,7 +170,7 @@ class TextEditTests(unittest.TestCase):
 
     def test_no_save_command_or_configuration_serializer_paths(self):
         root = Path(__file__).parents[1]
-        for filename in ("web_dashboard.py", "web_dashboard_library.py", "web_dashboard_admin.py", "web_dashboard_permissions.py"):
+        for filename in ("dashboard/server.py", "dashboard/core/library.py", "dashboard/core/admin.py", "dashboard/auth/permissions.py"):
             tree = ast.parse((root / "musicbot" / filename).read_text())
             for node in ast.walk(tree):
                 if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):

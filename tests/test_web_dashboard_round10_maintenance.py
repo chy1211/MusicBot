@@ -8,7 +8,7 @@ from pathlib import Path
 from unittest.mock import patch
 import test_web_dashboard_discord as identity
 from test_web_dashboard import BASE
-from musicbot.web_dashboard_maintenance import cookie_status, host_status, last_stop
+from musicbot.dashboard.core.maintenance import cookie_status, host_status, last_stop
 
 URL = BASE+"admin/maintenance"
 SECRET = "FAKE_COOKIE_VALUE_MUST_NOT_ESCAPE"
@@ -46,7 +46,7 @@ class MetadataTests(unittest.TestCase):
             def find(self,*args):return self.inner.find(*args)
             def __getitem__(self,key):
                 value=self.inner[key];slices.append(value);return value
-        with patch("musicbot.web_dashboard_maintenance.mmap.mmap",Map):
+        with patch("musicbot.dashboard.core.maintenance.mmap.mmap",Map):
             self.assertEqual(cookie_status(path,now),result)
         self.assertTrue(slices)
         self.assertTrue(all(SECRET.encode() not in value for value in slices))
@@ -128,7 +128,7 @@ class MaintenanceAPITests(unittest.IsolatedAsyncioTestCase):
         now=int(time.time())
         (self.dashboard.maintenance_root/"cookies.txt").write_text(
             f".youtube.com\tTRUE\t/\tTRUE\t{now+86400}\tSAPISID\t{SECRET}\n")
-        with self.assertLogs("musicbot.web_dashboard",level="INFO") as logs:
+        with self.assertLogs("musicbot.dashboard.server",level="INFO") as logs:
             value=await self.call(URL,method="GET")
         self.assertTrue(value["cookie"]["warning"])
         self.assertNotIn(SECRET,json.dumps(value))

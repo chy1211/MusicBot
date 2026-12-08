@@ -13,14 +13,14 @@ from musicbot.bot import MusicBot
 from musicbot.downloader import Downloader, YtdlpResponseDict
 from musicbot.entry import URLPlaylistEntry
 from musicbot.exceptions import PermissionsError
-from musicbot.web_dashboard import CONFIRMED_ENTRY_CHECK
-from musicbot.web_dashboard_extraction import RESOLUTION_BUDGET, WEB_EXTRACTION
-from musicbot.web_dashboard_preview import (
+from musicbot.dashboard.server import CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.media.extraction import RESOLUTION_BUDGET, WEB_EXTRACTION
+from musicbot.dashboard.media.preview import (
     PREVIEW_EXTRACTION, PreviewExtraction, MAX_EXTRACTION_AGE,
     MAX_SAVED_EXTRACTIONS, MAX_EXTRACTION_BYTES, save_extraction)
 
 URL = "https://www.youtube.com/watch?v=AbcDeFg1234"
-LOG = "musicbot.web_dashboard_preview"
+LOG = "musicbot.dashboard.media.preview"
 
 
 def install_downloader(case):
@@ -175,7 +175,7 @@ class PreviewReuseTests(unittest.IsolatedAsyncioTestCase):
         pending = asyncio.create_task(self.add(item))
         try:
             await asyncio.wait_for(entered.wait(), 1)
-            with patch("musicbot.web_dashboard_preview.time.time", return_value=time.time() + 2):
+            with patch("musicbot.dashboard.media.preview.time.time", return_value=time.time() + 2):
                 proceed.set()
                 await self.until(lambda: len(self.dashboard.resolution_queue.waiting) == 1)
                 self.assertEqual(len(self.provider_calls), 1)
@@ -414,7 +414,7 @@ class PreviewReuseTests(unittest.IsolatedAsyncioTestCase):
     async def test_scope_cleanup_after_native_error_releases_request_and_data(self):
         item = await self.preview()
         scopes = []
-        from musicbot import web_dashboard_preview as module
+        from musicbot.dashboard.media import preview as module
         original = module.PreviewExtraction
         def capture_scope(*args):
             scope = original(*args)

@@ -11,8 +11,8 @@ from unittest.mock import patch
 from discord import ChannelType
 import test_web_dashboard_discord as identity
 from test_web_dashboard import BASE, entry
-from musicbot.web_dashboard import APIError
-from musicbot.web_dashboard_notifications import NotificationChannelStore, validate_notification
+from musicbot.dashboard.server import APIError
+from musicbot.dashboard.core.notifications import NotificationChannelStore, validate_notification
 
 API = BASE + "admin/notification-channel"
 
@@ -50,7 +50,7 @@ class NotificationStoreTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_failed_replace_preserves_previous_file_and_removes_temporary(self):
         await self.store.put(1, {"channel_id": "101"})
-        with patch("musicbot.web_dashboard_stats.os.replace", side_effect=OSError("fixture")):
+        with patch("musicbot.dashboard.core.stats.os.replace", side_effect=OSError("fixture")):
             with self.assertRaises(OSError):
                 await self.store.put(1, {"channel_id": "102"})
         self.assertEqual(self.store.read(1), {"channel_id": "101"})
@@ -296,7 +296,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
     async def test_api_logs_have_named_action_and_no_channel_name(self):
         self.login_as(42)
         self.fallback.name = "FIXTURE-PRIVATE-NAME"
-        with self.assertLogs("musicbot.web_dashboard", level="INFO") as captured:
+        with self.assertLogs("musicbot.dashboard.server", level="INFO") as captured:
             await self.call(API, {"channel_id": "101"})
         logs = "\n".join(captured.output)
         self.assertIn("action=admin_notification_channel status=200", logs)
@@ -306,7 +306,7 @@ class NotificationTests(unittest.IsolatedAsyncioTestCase):
     async def test_api_write_failure_preserves_setting_and_reports_503(self):
         self.login_as(42)
         await self.configure()
-        with patch("musicbot.web_dashboard_stats.os.replace", side_effect=OSError("PRIVATE")):
+        with patch("musicbot.dashboard.core.stats.os.replace", side_effect=OSError("PRIVATE")):
             result = await self.call(API, {"channel_id": "102"}, status=503)
         self.assertNotIn("PRIVATE", json.dumps(result))
         self.assertEqual(self.dashboard.notification_store.read(1)["channel_id"], "101")

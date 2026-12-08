@@ -7,7 +7,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock
 
 import test_web_dashboard_round33_radio_priority as existing
-from musicbot.web_dashboard_radio import RadioService
+from musicbot.dashboard.media.radio import RadioService
 
 
 class RadioLastTrackPrefillTests(unittest.IsolatedAsyncioTestCase):

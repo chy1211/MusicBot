@@ -14,8 +14,8 @@ import test_web_dashboard_discord as discord_fixtures
 from musicbot.bot import MusicBot
 from musicbot.constructs import ErrorResponse
 from musicbot.slash_commands import SlashCommands
-from musicbot.web_dashboard import Dashboard, DashboardConfig
-from musicbot.web_dashboard_activity import ACTIVE, capture, finish, native_result, slash_activity
+from musicbot.dashboard.server import Dashboard, DashboardConfig
+from musicbot.dashboard.core.activity import ACTIVE, capture, finish, native_result, slash_activity
 from tools.dashboard_demo import DemoBot, DemoDashboard
 
 class Round6Tests(unittest.IsolatedAsyncioTestCase):
@@ -471,7 +471,7 @@ class NativeActivityTests(unittest.IsolatedAsyncioTestCase):
         cog,interaction = self.slash_context()
         for helper in ("capture","finish"):
             cog._reply.reset_mock()
-            with patch("musicbot.web_dashboard_activity."+helper,side_effect=RuntimeError("fixture")):
+            with patch("musicbot.dashboard.core.activity."+helper,side_effect=RuntimeError("fixture")):
                 await SlashCommands.slash_volume.callback(cog,interaction,"67")
             self.assertEqual(self.bot.player.volume,.67)
             cog._reply.assert_awaited_once()

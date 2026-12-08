@@ -5,14 +5,14 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import test_web_dashboard as base
-from musicbot.web_dashboard import Dashboard, APIError, DashboardConfig, CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.server import Dashboard, APIError, DashboardConfig, CONFIRMED_ENTRY_CHECK
 
 class ModuleTests(unittest.TestCase):
     def test_route_methods_are_extracted_and_original_exports_remain(self):
         expected={"index":"static","guilds":"identity_history","lyrics":"lyrics","snapshot":"state","resolve":"resolve","mutate":"mutation"}
         for method,module in expected.items():
-            self.assertEqual(getattr(Dashboard,method).__module__,"musicbot.dashboard_backend."+module)
-        self.assertIs(importlib.import_module("musicbot.web_dashboard").APIError,APIError)
+            self.assertEqual(getattr(Dashboard,method).__module__,"musicbot.dashboard.routes."+module)
+        self.assertIs(importlib.import_module("musicbot.dashboard.server").APIError,APIError)
         self.assertTrue(callable(DashboardConfig.load))
         self.assertEqual(CONFIRMED_ENTRY_CHECK.get(),None)
     def test_management_and_all_original_capabilities_are_inherited(self):
@@ -28,7 +28,7 @@ class BuiltStaticTests(unittest.IsolatedAsyncioTestCase):
             (root/"index.html").write_text("legacy")
             (built/"index.html").write_text("vue fixture")
             (assets/"index-r27.js").write_text("export {}")
-            with patch("musicbot.web_dashboard.STATIC",root):
+            with patch("musicbot.dashboard.server.STATIC",root):
                 response=await self.client.get("/")
                 self.assertEqual(response.status,200);self.assertEqual(await response.text(),"vue fixture")
                 response=await self.client.get("/assets/index-r27.js")
@@ -46,7 +46,7 @@ class BuiltStaticTests(unittest.IsolatedAsyncioTestCase):
             root=Path(temporary);built=root/"dist";built.mkdir()
             for name,text in {"index.html":"vue","sw.js":"/* worker */","offline.js":"/* language */","offline.css":"body {}"}.items():
                 (built/name).write_text(text)
-            with patch("musicbot.web_dashboard.STATIC",root):
+            with patch("musicbot.dashboard.server.STATIC",root):
                 response=await self.client.get("/sw.js")
                 self.assertEqual(response.status,200);self.assertEqual(response.headers["Cache-Control"],"no-cache")
                 for url,kind in (("/offline.js","javascript"),("/offline.css","text/css")):
@@ -63,7 +63,7 @@ class BuiltStaticTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temporary)
             (root / "index.html").write_text("unbuilt source must never be served")
             (root / "dashboard.js").write_text("unbuilt script must never be served")
-            with patch("musicbot.web_dashboard.STATIC", root):
+            with patch("musicbot.dashboard.server.STATIC", root):
                 response = await self.client.get("/")
                 self.assertEqual(response.status, 503)
                 self.assertEqual(await response.text(), "dashboard frontend is not built\n")
@@ -75,7 +75,7 @@ class BuiltStaticTests(unittest.IsolatedAsyncioTestCase):
     async def test_catalogs_are_available_without_dist_and_match_public_source(self):
         import json
         with tempfile.TemporaryDirectory() as temporary:
-            with patch("musicbot.web_dashboard.STATIC", Path(temporary)):
+            with patch("musicbot.dashboard.server.STATIC", Path(temporary)):
                 for locale in ("en", "zh-TW"):
                     response = await self.client.get("/i18n/" + locale + ".json")
                     self.assertEqual(response.status, 200)

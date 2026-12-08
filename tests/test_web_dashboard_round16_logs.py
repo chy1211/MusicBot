@@ -28,14 +28,14 @@ class Round16LogTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(set(dashboard.OPERATION_ROUTES) & dashboard.NO_OPERATION_ROUTES)
 
     async def test_noise_routes_do_not_create_operation_logs(self):
-        with patch("musicbot.web_dashboard.log.info") as info:
+        with patch("musicbot.dashboard.server.log.info") as info:
             for path in ["/", "/healthz", "/ui-config", "/auth/session", "/dashboard.js", "/i18n/en.json"]:
                 response = await self.client.get(path)
                 await response.read()
             info.assert_not_called()
 
     async def test_operation_names_do_not_include_query_cookie_or_token(self):
-        with self.assertLogs("musicbot.web_dashboard", level="INFO") as captured:
+        with self.assertLogs("musicbot.dashboard.server", level="INFO") as captured:
             response = await self.client.get("/api/library?token=PRIVATE_QUERY", headers={
                 "X-MusicBot-Dashboard":"1", "Authorization":"Bearer PRIVATE_TOKEN"})
             await response.read()

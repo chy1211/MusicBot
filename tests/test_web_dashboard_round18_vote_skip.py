@@ -15,8 +15,8 @@ from test_web_dashboard import BASE, HEADERS, entry
 from musicbot.bot import MusicBot
 from musicbot.constructs import ErrorResponse, SkipState
 from musicbot.slash_commands import SlashCommands
-from musicbot.web_dashboard_activity import player_view, capture, finish
-from musicbot.web_dashboard_guild_settings import VoteSkipStore, validate_vote_skip, vote_skip_enabled
+from musicbot.dashboard.core.activity import player_view, capture, finish
+from musicbot.dashboard.core.guild_settings import VoteSkipStore, validate_vote_skip, vote_skip_enabled
 
 API = BASE + "admin/vote-skip"
 
@@ -55,7 +55,7 @@ class VoteSkipStoreTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_replace_failure_preserves_previous_and_cleans_temp(self):
         await self.store.put(1, {"enabled": False})
-        with patch("musicbot.web_dashboard_stats.os.replace", side_effect=OSError("fixture")):
+        with patch("musicbot.dashboard.core.stats.os.replace", side_effect=OSError("fixture")):
             with self.assertRaises(OSError):
                 await self.store.put(1, {"enabled": True})
         self.assertEqual(self.store.read(1), {"enabled": False})
@@ -72,7 +72,7 @@ class VoteSkipStoreTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_native_without_dashboard_and_write_dir_reads_same_file(self):
         bot = NS(_web_dashboard=None)
-        with patch("musicbot.web_dashboard_guild_settings.write_path", return_value=self.store.root) as resolve:
+        with patch("musicbot.dashboard.core.guild_settings.write_path", return_value=self.store.root) as resolve:
             self.assertTrue(vote_skip_enabled(bot, NS(id=1)))
             await self.store.put(1, {"enabled": False})
             self.assertFalse(vote_skip_enabled(bot, NS(id=1)))
@@ -111,7 +111,7 @@ class VoteSkipTests(unittest.IsolatedAsyncioTestCase):
     async def test_owner_get_save_reload_clear_and_operation_log(self):
         self.login_as(42)
         self.assertEqual(await self.call(API, method="GET"), {"enabled": True})
-        with self.assertLogs("musicbot.web_dashboard", level="INFO") as logs:
+        with self.assertLogs("musicbot.dashboard.server", level="INFO") as logs:
             self.assertEqual(await self.call(API, {"enabled": False}), {"enabled": False})
         self.assertIn("admin_vote_skip", "\n".join(logs.output))
         self.assertNotIn("unknown", "\n".join(logs.output))
@@ -146,7 +146,7 @@ class VoteSkipTests(unittest.IsolatedAsyncioTestCase):
     async def test_failed_save_503_preserves_settings(self):
         self.login_as(42)
         await self.call(API, {"enabled": False})
-        with patch("musicbot.web_dashboard_stats.os.replace", side_effect=OSError("fixture")):
+        with patch("musicbot.dashboard.core.stats.os.replace", side_effect=OSError("fixture")):
             result = await self.call(API, {"enabled": True}, status=503)
         self.assertNotIn("fixture", json.dumps(result))
         self.assertFalse(self.dashboard.vote_skip_store.read(1)["enabled"])

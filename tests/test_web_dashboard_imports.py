@@ -8,9 +8,9 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
 
 import test_web_dashboard_discord as identity
-from musicbot.web_dashboard import APIError
-from musicbot.web_dashboard_imports import source_url, source_diff, imported_track
-from musicbot.web_dashboard_library import PlaylistStore
+from musicbot.dashboard.server import APIError
+from musicbot.dashboard.media.imports import source_url, source_diff, imported_track
+from musicbot.dashboard.core.library import PlaylistStore
 
 YTM = "https://music.youtube.com/playlist?list=PLdemo"
 YT = "https://www.youtube.com/playlist?list=PLdemo"

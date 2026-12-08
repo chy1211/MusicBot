@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 
 @contextmanager
 def dashboard_static():
-    from musicbot import web_dashboard
+    from musicbot.dashboard import server as web_dashboard
     built = Path(web_dashboard.STATIC) / "dist"
     if (built / "index.html").is_file():
         yield built
@@ -24,5 +24,5 @@ def dashboard_static():
         manifest = {"name": "Music dashboard", "start_url": "/", "scope": "/", "display": "standalone",
                     "icons": [{"sizes": size} for size in ("any", "192x192", "512x512")]}
         (built / "manifest.webmanifest").write_text(json.dumps(manifest))
-        with patch("musicbot.web_dashboard.STATIC", root):
+        with patch("musicbot.dashboard.server.STATIC", root):
             yield built

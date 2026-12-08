@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import aiohttp
 
-from .web_dashboard_extraction import bounded_json
+from .dashboard.media.extraction import bounded_json
 
 from .exceptions import SpotifyError
 from .i18n import _L
@@ -564,7 +564,7 @@ class Spotify:
 
     async def get_playlist(self, list_id: str) -> Dict[str, Any]:
         """Get a playlist's info from its Spotify ID"""
-        from .web_dashboard_imports import spotify_playlist
+        from .dashboard.media.imports import spotify_playlist
         return await spotify_playlist(
             self, list_id, api=lambda: self.make_api_req(f"playlists/{list_id}"))
 

@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 from dataclasses import replace
 from aiohttp import CookieJar
 from aiohttp.test_utils import TestClient, TestServer
-from musicbot.web_dashboard import Dashboard, DashboardConfig
+from musicbot.dashboard.server import Dashboard, DashboardConfig
 from tests import test_web_dashboard_discord as fixtures
 BASE = fixtures.BASE
 

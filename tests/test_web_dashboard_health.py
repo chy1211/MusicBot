@@ -1,7 +1,7 @@
 import unittest
 from aiohttp.test_utils import TestClient,TestServer
 from test_web_dashboard_discord import DiscordBot
-from musicbot.web_dashboard import Dashboard,DashboardConfig
+from musicbot.dashboard.server import Dashboard,DashboardConfig
 class HealthTests(unittest.IsolatedAsyncioTestCase):
     async def test_healthz_is_public_constant_and_not_bot_readiness(self):
         bot=DiscordBot()

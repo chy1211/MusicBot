@@ -19,7 +19,7 @@ class BackgroundPriorityTests(unittest.TestCase):
 
 class FastSearchEnqueueTests(unittest.IsolatedAsyncioTestCase):
     async def test_fast_entry_attached_on_youtube_search_preview(self):
-        from musicbot.dashboard_backend.resolve import DashboardResolveRoutes
+        from musicbot.dashboard.routes.resolve import DashboardResolveRoutes
 
         mixin = DashboardResolveRoutes()
         mixin.PREVIEW_TTL = 300
@@ -45,7 +45,7 @@ class FastSearchEnqueueTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(fast["__input_subject"], "https://www.youtube.com/watch?v=dQw4w9WgXcQ")
 
     async def test_fast_entry_skipped_for_zero_duration_or_non_youtube(self):
-        from musicbot.dashboard_backend.resolve import DashboardResolveRoutes
+        from musicbot.dashboard.routes.resolve import DashboardResolveRoutes
 
         mixin = DashboardResolveRoutes()
         mixin.PREVIEW_TTL = 300

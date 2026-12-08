@@ -18,7 +18,7 @@ from musicbot.downloader import YtdlpResponseDict
 from musicbot.bot import MusicBot, build_play_response
 from musicbot.constructs import SkipState
 from musicbot.entry import URLPlaylistEntry
-from musicbot.web_dashboard import Dashboard, DashboardConfig, CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.server import Dashboard, DashboardConfig, CONFIRMED_ENTRY_CHECK
 
 
 # This executable does not initialize MusicBot/gettext.
@@ -329,7 +329,7 @@ class DemoDashboard(Dashboard):
             await asyncio.sleep(.02)
             return {"offset":7.0,"source":"matched","confidence":.98,"download_bytes":0,"cpu_seconds":0}
         self.lyrics_alignment.run_worker = fake_alignment
-        from musicbot.web_dashboard_library import PlaylistStore, song
+        from musicbot.dashboard.core.library import PlaylistStore, song
         self.playlist_store = PlaylistStore(Path(self.demo_temp.name) / "user_playlists")
         async def cleanup_demo(_app):
             self.demo_temp.cleanup()

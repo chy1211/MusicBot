@@ -2,7 +2,7 @@ import asyncio
 import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock,patch
-from musicbot.web_dashboard_spotify import SpotifyLookup,metadata
+from musicbot.dashboard.media.spotify import SpotifyLookup,metadata
 import test_web_dashboard_discord as fixtures
 from test_web_dashboard import entry,BASE
 
@@ -44,9 +44,9 @@ class LookupTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((await SpotifyLookup().lookup(bot,song))["mode"],"search")
         async def timeout(coro, seconds):
             self.assertEqual(seconds,8);coro.close();raise asyncio.TimeoutError()
-        with patch("musicbot.web_dashboard_spotify.asyncio.wait_for",side_effect=timeout):
+        with patch("musicbot.dashboard.media.spotify.asyncio.wait_for",side_effect=timeout):
             self.assertEqual((await SpotifyLookup().lookup(bot,song))["mode"],"search")
-        with patch("musicbot.web_dashboard_spotify.time.monotonic",return_value=100):
+        with patch("musicbot.dashboard.media.spotify.time.monotonic",return_value=100):
             lookup=SpotifyLookup();bot=self.bot()
             await lookup.lookup(bot,song)
             self.assertEqual(next(iter(lookup.cache.values()))[0],3700)

@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, patch
 import test_web_dashboard as base
 from test_web_dashboard import BASE, entry
 from musicbot.bot import MusicBot
-from musicbot.web_dashboard_stats import PopularityStore
+from musicbot.dashboard.core.stats import PopularityStore
 
 class PopularAPITests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):

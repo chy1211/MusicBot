@@ -98,6 +98,6 @@ class AutoTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_backup_failure_aborts_native_write(self):
         v = await self.snapshot()
-        with patch("musicbot.web_dashboard_admin.backup_file", side_effect=OSError()), patch.object(self.apl, "add_track") as add:
+        with patch("musicbot.dashboard.core.admin.backup_file", side_effect=OSError()), patch.object(self.apl, "add_track") as add:
             await self.call(AUTO, {"revision": v["revision"], "url": "https://soundcloud.com/example/fail"}, status=500)
             add.assert_not_called()

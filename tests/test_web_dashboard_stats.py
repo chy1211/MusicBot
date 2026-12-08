@@ -8,7 +8,7 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 from unittest.mock import patch
 
-from musicbot.web_dashboard_stats import PopularityStore, atomic_write, normalized_url
+from musicbot.dashboard.core.stats import PopularityStore, atomic_write, normalized_url
 
 
 class PopularityTests(unittest.IsolatedAsyncioTestCase):
@@ -157,7 +157,7 @@ class PopularityTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_atomic_replace_fsync_and_no_temporary_left(self):
         await self.store.record(self.guild, self.entry())
-        from musicbot import web_dashboard_stats as module
+        from musicbot.dashboard.core import stats as module
         with patch.object(module.os, "replace", wraps=module.os.replace) as replace, patch.object(module.os, "fsync", wraps=module.os.fsync) as fsync:
             await self.store.flush()
         self.assertEqual(replace.call_count, 1)
@@ -169,7 +169,7 @@ class PopularityTests(unittest.IsolatedAsyncioTestCase):
         await self.store.flush()
         original = self.store.path(self.guild).read_bytes()
         await self.store.record(self.guild, self.entry())
-        with patch("musicbot.web_dashboard_stats.os.replace", side_effect=OSError("private/path")):
+        with patch("musicbot.dashboard.core.stats.os.replace", side_effect=OSError("private/path")):
             with self.assertRaises(OSError):
                 await self.store.flush()
         self.assertEqual(self.store.path(self.guild).read_bytes(), original)
@@ -183,7 +183,7 @@ class PopularityTests(unittest.IsolatedAsyncioTestCase):
         path.write_text("{broken", encoding="utf-8")
         previous = path.with_name(path.name + ".corrupt-1")
         previous.write_text("previous recovery", encoding="utf-8")
-        with patch("musicbot.web_dashboard_stats.time.time_ns", side_effect=[1, 2]):
+        with patch("musicbot.dashboard.core.stats.time.time_ns", side_effect=[1, 2]):
             self.assertTrue(await self.store.record(self.guild, self.entry()))
         self.assertEqual(previous.read_text(), "previous recovery")
         self.assertEqual(path.with_name(path.name + ".corrupt-2").read_text(), "{broken")

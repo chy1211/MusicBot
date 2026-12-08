@@ -7,8 +7,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock
 import test_web_dashboard as base
 import test_web_dashboard_round10_radio as old
-from musicbot.web_dashboard_radio import RadioService, normalized_title
-from musicbot.web_dashboard_stats import PopularityStore
+from musicbot.dashboard.media.radio import RadioService, normalized_title
+from musicbot.dashboard.core.stats import PopularityStore
 
 class RadioDiversityTests(unittest.IsolatedAsyncioTestCase):
     asyncSetUp = old.RadioTests.asyncSetUp

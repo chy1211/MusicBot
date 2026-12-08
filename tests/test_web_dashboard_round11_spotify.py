@@ -8,7 +8,7 @@ from unittest.mock import AsyncMock, patch
 import test_web_dashboard as base
 from musicbot.downloader import Downloader, YtdlpResponseDict
 from musicbot.spotify import SpotifyTrack
-from musicbot.web_dashboard_library import PlaylistStore
+from musicbot.dashboard.core.library import PlaylistStore
 
 class SpotifySelectionTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):

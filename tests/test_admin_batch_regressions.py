@@ -11,8 +11,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch
 from threading import Condition, Event
 
-from musicbot.web_dashboard_admin import DashboardAdmin
-from musicbot.web_dashboard_maintenance import DashboardMaintenance
+from musicbot.dashboard.core.admin import DashboardAdmin
+from musicbot.dashboard.core.maintenance import DashboardMaintenance
 from musicbot.player import SourcePlaybackCounter
 
 class AutoplaylistMetadataTests(unittest.TestCase):

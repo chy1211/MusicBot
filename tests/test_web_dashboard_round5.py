@@ -15,8 +15,8 @@ from musicbot.bot import MusicBot
 from musicbot.downloader import YtdlpResponseDict
 from musicbot.entry import URLPlaylistEntry, StreamPlaylistEntry
 from musicbot.exceptions import PermissionsError
-from musicbot.web_dashboard import CONFIRMED_ENTRY_CHECK
-from musicbot.web_dashboard_lyrics import LyricsClient, clean_metadata, parse_lrc, result
+from musicbot.dashboard.server import CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.lyrics.client import LyricsClient, clean_metadata, parse_lrc, result
 
 
 def seek_entry(bot, stream=False):
@@ -250,7 +250,7 @@ class Round5API(unittest.IsolatedAsyncioTestCase):
         self.dashboard.lyrics_client = NS(lookup=AsyncMock(return_value=result("Song", "", status="unavailable")))
         self.dashboard.lyrics_store.get = AsyncMock(return_value=None)
         self.dashboard.lyrics_store.put = AsyncMock()
-        with patch("musicbot.web_dashboard.video_id", return_value="abcdefghijk"):
+        with patch("musicbot.dashboard.server.video_id", return_value="abcdefghijk"):
             self.assertEqual((await self.call(BASE+"lyrics", method="GET"))["status"], "unavailable")
         self.dashboard.lyrics_store.put.assert_not_awaited()
 
@@ -412,7 +412,7 @@ class LyricsTests(unittest.IsolatedAsyncioTestCase):
         server = TestServer(app)
         await server.start_server()
         try:
-            with patch("musicbot.web_dashboard_lyrics.LRCLIB_ROOT", str(server.make_url("/api"))):
+            with patch("musicbot.dashboard.lyrics.client.LRCLIB_ROOT", str(server.make_url("/api"))):
                 self.assertEqual((await self.client.lookup("Song", "", 180))["status"], "unavailable")
                 self.assertEqual((await self.client.lookup("Another", "", 180))["status"], "unavailable")
             self.assertEqual(len(calls), 2)
@@ -443,7 +443,7 @@ class LyricsTests(unittest.IsolatedAsyncioTestCase):
         server = TestServer(app)
         await server.start_server()
         try:
-            with patch("musicbot.web_dashboard_lyrics.LRCLIB_ROOT", str(server.make_url("/api"))):
+            with patch("musicbot.dashboard.lyrics.client.LRCLIB_ROOT", str(server.make_url("/api"))):
                 self.assertEqual((await self.client.lookup("Song", "", 180))["plain_lyrics"], "Complete")
                 for bad in ("html", "large"):
                     mode[0] = bad

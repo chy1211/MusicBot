@@ -7,9 +7,9 @@ from types import SimpleNamespace as NS
 from unittest.mock import Mock, patch
 from musicbot.downloader import Downloader, guarded_media_subject
 from musicbot.exceptions import ExtractionError
-from musicbot.web_dashboard_library import PlaylistStore
-from musicbot.web_dashboard_lyrics_store import LyricsStore
-from musicbot.web_dashboard_spotify import SpotifyLookup
+from musicbot.dashboard.core.library import PlaylistStore
+from musicbot.dashboard.lyrics.store import LyricsStore
+from musicbot.dashboard.media.spotify import SpotifyLookup
 
 class NativePreflightTests(unittest.IsolatedAsyncioTestCase):
     async def test_unsafe_keyword_url_never_reaches_provider(self):

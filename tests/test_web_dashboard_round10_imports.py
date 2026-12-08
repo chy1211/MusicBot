@@ -1,7 +1,7 @@
 """Unified homepage playlist resolve/save with server-owned selections."""
 import unittest
 import test_web_dashboard_imports as fixtures
-from musicbot.web_dashboard_library import PlaylistStore
+from musicbot.dashboard.core.library import PlaylistStore
 
 class UnifiedTests(unittest.IsolatedAsyncioTestCase):
     asyncSetUp = fixtures.ImportTests.asyncSetUp

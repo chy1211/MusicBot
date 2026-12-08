@@ -2,8 +2,8 @@
 import unittest
 from types import SimpleNamespace
 
-from musicbot.web_dashboard_lyrics import LyricsClient, result
-from musicbot.web_dashboard_lyrics_alignment import AlignmentService
+from musicbot.dashboard.lyrics.client import LyricsClient, result
+from musicbot.dashboard.lyrics.alignment import AlignmentService
 
 
 class LyricMatchingTests(unittest.TestCase):

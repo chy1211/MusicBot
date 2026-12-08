@@ -6,7 +6,7 @@ using existing repository test fixtures (no Discord server required).
 import asyncio
 import unittest
 
-from musicbot.web_dashboard import Dashboard, DashboardConfig
+from musicbot.dashboard.server import Dashboard, DashboardConfig
 from test_web_dashboard import FakeBot
 import test_musicbot_patch2_races as races
 

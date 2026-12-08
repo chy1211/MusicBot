@@ -79,7 +79,7 @@ from .voice_recovery import (voice_recovery_policy, preserve_voice_queue,
                              start_voice_recovery, wait_for_voice_client_reconnect)
 from .playlist import Playlist
 from .spotify import Spotify
-from .web_dashboard_activity import begin_text, finish as finish_activity
+from .dashboard.core.activity import begin_text, finish as finish_activity
 from .utils import (
     _func_,
     check_extractor,
@@ -1103,14 +1103,14 @@ class MusicBot(commands.Bot):
         """
         log.debug("Running on_player_play")
         try:
-            from .web_dashboard_radio import radio_for
+            from .dashboard.media.radio import radio_for
             await radio_for(self).remember(player.voice_client.channel.guild, entry)
         except Exception as exc:
             log.warning("Radio history observation failed (%s)", type(exc).__name__)
         # Once the last queued track has started, prepare the next radio batch
         # concurrently. Never await a YouTube extraction on the play event.
         try:
-            from .web_dashboard_radio import radio_for
+            from .dashboard.media.radio import radio_for
             radio_for(self).schedule_prefill(player, entry)
         except Exception as exc:
             log.warning("Radio prefill scheduling failed (%s)", type(exc).__name__)
@@ -1340,7 +1340,7 @@ class MusicBot(commands.Bot):
         # flow; opting in locks the entire radio + legacy fallback transaction.
         service = settings = None
         try:
-            from .web_dashboard_radio import radio_for
+            from .dashboard.media.radio import radio_for
             service = radio_for(self)
             settings = await service.store.get(player.voice_client.guild)
         except Exception as exc:
@@ -1455,7 +1455,7 @@ class MusicBot(commands.Bot):
         allow_autoplay = True
         if _idle_settings is not None and not player.playlist.entries and not player.current_entry:
             try:
-                from .web_dashboard_radio import radio_for
+                from .dashboard.media.radio import radio_for
                 service = radio_for(self)
                 allow_autoplay = not await service.fill(player, _idle_settings)
                 if (await service.store.get(guild))["empty_queue"] == "off":
@@ -1697,7 +1697,7 @@ class MusicBot(commands.Bot):
         # Radio entries also have no author/channel, but do not belong to the
         # configured autoplaylist. A failed radio song must not remove an
         # unrelated autoplaylist track that happens to use the same URL.
-        from .web_dashboard_radio import is_radio
+        from .dashboard.media.radio import is_radio
         if entry and entry.from_auto_playlist and not is_radio(entry):
             log.info("Auto playlist track could not be played:  %r", entry)
             guild = player.voice_client.guild
@@ -2387,7 +2387,7 @@ class MusicBot(commands.Bot):
             return
         # Keep imports and startup failures outside the bot's failure path.
         try:
-            from .web_dashboard import start_dashboard
+            from .dashboard.server import start_dashboard
 
             self._web_dashboard = await start_dashboard(
                 self, write_path(self._config_file).parent / "web_dashboard.ini"
@@ -4622,7 +4622,7 @@ class MusicBot(commands.Bot):
                 )
 
             # Dashboard selection guard is task-local; native play has no callback.
-            from .web_dashboard import CONFIRMED_ENTRY_CHECK
+            from .dashboard.server import CONFIRMED_ENTRY_CHECK
             confirmed_check = CONFIRMED_ENTRY_CHECK.get()
             if confirmed_check is not None:
                 permissions = confirmed_check(info)
@@ -5310,7 +5310,7 @@ class MusicBot(commands.Bot):
             # Optional web dashboard link, only when the bot newly joins voice.
             if newly_joined:
                 try:
-                    from .web_dashboard import summon_dashboard_url
+                    from .dashboard.server import summon_dashboard_url
 
                     url = summon_dashboard_url(self)
                 except Exception:  # pylint: disable=broad-exception-caught
@@ -5726,7 +5726,7 @@ class MusicBot(commands.Bot):
         force_skip = param.lower() in ["force", "f"]
 
         # One guild-scoped decision; all command surfaces share this skip path.
-        from .web_dashboard_guild_settings import vote_skip_enabled
+        from .dashboard.core.guild_settings import vote_skip_enabled
         if not vote_skip_enabled(self, guild) or (
             permission_force_skip and (force_skip or self.config.legacy_skip)
         ):

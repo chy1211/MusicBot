@@ -8,8 +8,8 @@ from types import SimpleNamespace as NS
 from unittest.mock import patch
 from test_web_dashboard import BASE
 import test_web_dashboard_discord as identity
-from musicbot.web_dashboard import APIError, CONFIRMED_ENTRY_CHECK
-from musicbot.web_dashboard_library import PlaylistStore, song
+from musicbot.dashboard.server import APIError, CONFIRMED_ENTRY_CHECK
+from musicbot.dashboard.core.library import PlaylistStore, song
 
 TRACK = {"title": "Saved", "url": "https://soundcloud.com/example/saved", "duration": 1}
 
@@ -21,8 +21,8 @@ class StoreTests(unittest.IsolatedAsyncioTestCase):
         self.store = PlaylistStore(self.temp.name)
 
     async def test_atomic_fsync_replace_and_no_identifier(self):
-        with patch("musicbot.web_dashboard_library.os.fsync", wraps=__import__("os").fsync) as sync, patch(
-                "musicbot.web_dashboard_library.os.replace", wraps=__import__("os").replace) as replace:
+        with patch("musicbot.dashboard.core.library.os.fsync", wraps=__import__("os").fsync) as sync, patch(
+                "musicbot.dashboard.core.library.os.replace", wraps=__import__("os").replace) as replace:
             result = await self.store.transact(42, lambda v: v["playlists"][0]["tracks"].append(song(TRACK)))
         self.assertEqual(sync.call_count, 2)
         replace.assert_called_once()
@@ -46,7 +46,7 @@ class StoreTests(unittest.IsolatedAsyncioTestCase):
     async def test_replace_failure_preserves_original_and_cleans_temp(self):
         await self.store.transact(42, lambda _: None)
         raw = self.store.path(42).read_bytes()
-        with patch("musicbot.web_dashboard_library.os.replace", side_effect=OSError("failure")):
+        with patch("musicbot.dashboard.core.library.os.replace", side_effect=OSError("failure")):
             with self.assertRaises(OSError):
                 await self.store.transact(42, lambda v: v["playlists"][0]["tracks"].append(song(TRACK)))
         self.assertEqual(self.store.path(42).read_bytes(), raw)

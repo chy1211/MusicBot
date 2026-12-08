@@ -18,7 +18,7 @@ from test_web_dashboard import BASE, HEADERS
 from musicbot.constructs import SkipState
 from musicbot.exceptions import PermissionsError
 from musicbot.permissions import PermissionGroup
-from musicbot.web_dashboard import Dashboard, DashboardConfig, start_dashboard
+from musicbot.dashboard.server import Dashboard, DashboardConfig, start_dashboard
 
 SECRET = "FAKE-ONLY-CLIENT-SECRET"
 TOKEN = "FAKE-ONLY-ACCESS-TOKEN"
@@ -59,7 +59,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         self.bot = DiscordBot()
         self.auth_temp = tempfile.TemporaryDirectory(prefix="musicbot-webtest-auth-")
-        self.auth_path_patch = patch("musicbot.web_dashboard_auth.write_path",return_value=Path(self.auth_temp.name))
+        self.auth_path_patch = patch("musicbot.dashboard.auth.oauth.write_path",return_value=Path(self.auth_temp.name))
         self.auth_path_patch.start()
         self.addCleanup(self.auth_temp.cleanup)
         self.addCleanup(self.auth_path_patch.stop)
@@ -79,9 +79,9 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         app.router.add_get("/me", self.provider_me)
         self.provider = TestServer(app)
         await self.provider.start_server()
-        self.token_patch = patch("musicbot.web_dashboard_auth.OAUTH_TOKEN_URL",
+        self.token_patch = patch("musicbot.dashboard.auth.oauth.OAUTH_TOKEN_URL",
                                  str(self.provider.make_url("/token")))
-        self.user_patch = patch("musicbot.web_dashboard_auth.OAUTH_USER_URL",
+        self.user_patch = patch("musicbot.dashboard.auth.oauth.OAUTH_USER_URL",
                                 str(self.provider.make_url("/me")))
         self.token_patch.start()
         self.user_patch.start()
@@ -260,7 +260,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
             with self.subTest(mode=mode):
                 self.provider_mode = mode
                 _, _, state = await self.begin_oauth()
-                with patch("musicbot.web_dashboard.log") as captured:
+                with patch("musicbot.dashboard.server.log") as captured:
                     response = await self.finish_oauth(state)
                 self.assertEqual(response.status, 502)
                 output = (await response.text()) + repr(captured.mock_calls)
@@ -578,7 +578,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
         await self.call(BASE + "resolve", {"query": "independent"})
 
     async def test_audit_logs_actor_guild_action_without_secrets(self):
-        with self.assertLogs("musicbot.web_dashboard", level="INFO") as captured:
+        with self.assertLogs("musicbot.dashboard.server", level="INFO") as captured:
             await self.call(BASE + "play", {"query": "search words"})
             self.bot.member_perms.can_use_command.return_value = False
             await self.call(BASE + "pause", {}, status=403)
@@ -773,7 +773,7 @@ class DiscordTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_login_audit_never_contains_provider_credentials(self):
         self.client.session.cookie_jar.clear()
-        with self.assertLogs("musicbot.web_dashboard", level="INFO") as captured:
+        with self.assertLogs("musicbot.dashboard.server", level="INFO") as captured:
             _, _, state = await self.begin_oauth()
             self.assertEqual((await self.finish_oauth(state)).status, 302)
         output = "\n".join(captured.output)
@@ -800,7 +800,7 @@ class DiscordConfigTests(unittest.IsolatedAsyncioTestCase):
                 "PublicURL=https://music.example.test\nDiscordClientSecret=" + SECRET +
                 "\nSessionHours=nan"):
                 path.write_text("[WebDashboard]\nEnabled=yes\nAuthMode=discord\n" + extra)
-                with self.assertLogs("musicbot.web_dashboard", level="ERROR") as captured:
+                with self.assertLogs("musicbot.dashboard.server", level="ERROR") as captured:
                     self.assertIsNone(await start_dashboard(bot, path))
                 self.assertNotIn(SECRET, repr(captured.output))
                 self.assertFalse(bot.logout_called)

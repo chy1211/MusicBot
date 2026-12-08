@@ -1,8 +1,8 @@
 """Fabricated Spotify image structure and persisted fallback."""
 import unittest
 import test_web_dashboard_round10_spotify as embed
-from musicbot.web_dashboard_imports import parse_spotify_embed, imported_track, spotify_image
-from musicbot.web_dashboard_library import song
+from musicbot.dashboard.media.imports import parse_spotify_embed, imported_track, spotify_image
+from musicbot.dashboard.core.library import song
 class Images(unittest.TestCase):
     def test_embed_cover_and_track_precedence(self):
         helper=embed.EmbedTests()

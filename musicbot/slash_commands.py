@@ -39,7 +39,7 @@ from discord.ext import commands
 from . import exceptions
 from .constructs import GuildSpecificData, MusicBotResponse
 from .i18n import _D
-from .web_dashboard_activity import native_result, slash_activity
+from .dashboard.core.activity import native_result, slash_activity
 
 if TYPE_CHECKING:
     from .bot import MusicBot

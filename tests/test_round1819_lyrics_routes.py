@@ -4,8 +4,8 @@ import unittest
 from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
 import test_web_dashboard_round12_lyrics as original
-from musicbot.web_dashboard_lyrics import result
-from musicbot.web_dashboard_lyrics_alignment import AlignmentService
+from musicbot.dashboard.lyrics.client import result
+from musicbot.dashboard.lyrics.alignment import AlignmentService
 
 class LyricsRouteTests(unittest.IsolatedAsyncioTestCase):
     provider_token=original.LyricsPolicyTests.provider_token
@@ -37,7 +37,7 @@ class LyricsRouteTests(unittest.IsolatedAsyncioTestCase):
         async def timed(coro,timeout):
             if timeout!=3.0:return await real_wait_for(coro,timeout)
             timeouts.append(timeout);coro.close();raise asyncio.TimeoutError
-        with patch('musicbot.dashboard_backend.lyrics.asyncio.wait_for',side_effect=timed):
+        with patch('musicbot.dashboard.routes.lyrics.asyncio.wait_for',side_effect=timed):
             await self.call(original.BASE+'lyrics',method='GET')
         self.assertIn(3.0,timeouts)
         self.dashboard.lyrics_client.lookup.assert_awaited_once()

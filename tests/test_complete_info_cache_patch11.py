@@ -2,8 +2,8 @@ import json
 import time
 import unittest
 from unittest.mock import patch
-from musicbot.web_dashboard_reuse import CompleteInfoCache
-from musicbot.web_dashboard_preview import MAX_EXTRACTION_AGE
+from musicbot.dashboard.media.reuse import CompleteInfoCache
+from musicbot.dashboard.media.preview import MAX_EXTRACTION_AGE
 
 class CompleteInfoCacheTests(unittest.TestCase):
     def valid(self):

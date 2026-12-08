@@ -9,7 +9,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock
 from musicbot.downloader import Downloader, YtdlpResponseDict, strip_caption_data
 from musicbot.entry import URLPlaylistEntry, StreamPlaylistEntry, LocalFilePlaylistEntry
-from musicbot.web_dashboard_preview import save_extraction, load_extraction, PreviewExtraction
+from musicbot.dashboard.media.preview import save_extraction, load_extraction, PreviewExtraction
 
 logging.Logger.noise = logging.Logger.debug
 URL = "https://www.youtube.com/watch?v=AbcDeFg1234"
@@ -92,7 +92,7 @@ class StripCaptionsTests(unittest.IsolatedAsyncioTestCase):
         loaded, reason = load_extraction(preview, URL)
         self.assertEqual(reason, "")
         reuse = PreviewExtraction(loaded, AsyncMock())
-        with self.assertLogs("musicbot.web_dashboard_preview", level="INFO") as logs:
+        with self.assertLogs("musicbot.dashboard.media.preview", level="INFO") as logs:
             result = await reuse.extract(None, URL, (), dict(download=False, process=True))
         self.assertIn("Dashboard add reused preview extraction", logs.output[0])
         self.clean(result.data)

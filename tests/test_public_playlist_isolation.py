@@ -4,7 +4,7 @@ from types import SimpleNamespace as NS
 from unittest.mock import AsyncMock, patch
 
 from musicbot.downloader import Downloader
-from musicbot.web_dashboard_extraction import WEB_EXTRACTION
+from musicbot.dashboard.media.extraction import WEB_EXTRACTION
 
 
 class PublicPlaylistIsolationTests(unittest.IsolatedAsyncioTestCase):
