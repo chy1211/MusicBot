@@ -253,7 +253,7 @@ class VoteSkipTests(unittest.IsolatedAsyncioTestCase):
         self.bot.member.voice = None
         await self.call(BASE + "skip", {}, status=409)
         self.bot.member.voice = NS(channel=self.bot.channel)
-        with patch("musicbot.bot.count_members_in_voice", side_effect=AssertionError("no vote counting")):
+        with patch("musicbot.commands.playback.count_members_in_voice", side_effect=AssertionError("no vote counting")):
             await self.call(BASE + "skip", {})
         self.assertIsNone(self.bot.player.current_entry)
         self.assertFalse(self.bot.player.skip_state.skippers)

@@ -202,7 +202,7 @@ class CookieCommandTests(unittest.IsolatedAsyncioTestCase):
             path.write_text(content("FAKE_UPLOADED"))
         command = inspect.unwrap(MusicBot.cmd_setcookies)
         message = NS(attachments=[NS(save=save)])
-        with patch("musicbot.bot._D", side_effect=lambda text,*args:text):
+        with patch("musicbot.commands.admin._D", side_effect=lambda text,*args:text):
             await command(self.bot,None,message)
             self.assertEqual(values(self.downloader.unsafe_ytdl), ["FAKE_UPLOADED"])
             self.assertEqual(values(self.downloader.safe_ytdl), ["FAKE_UPLOADED"])
