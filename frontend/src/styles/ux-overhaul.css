@@ -31,6 +31,14 @@ a.is-loading {
   transform: translateY(-4px);
 }
 
+.header-search-popover {
+  transform-origin: 50% 0;
+  animation: glass-appear 220ms var(--spring);
+}
+.glass-pop-leave-active,
+.lyrics-slide-leave-active {
+  pointer-events: none;
+}
 .glass-pop-enter-active,
 .glass-pop-leave-active {
   transition: opacity 180ms ease, transform 220ms var(--spring);

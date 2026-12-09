@@ -19,7 +19,7 @@ test("Batch A: unified blink loading (no spinners), Vue transitions, and heart s
   assert.match(read("frontend/src/views/PlayView.vue"), /<TransitionGroup tag="ol" name="queue-list"/);
   assert.match(read("frontend/src/components/LyricsPanel.vue"), /<Transition name="lyrics-slide"/);
   assert.match(read("frontend/src/components/Preferences.vue"), /<Transition name="glass-pop"/);
-  assert.match(read("frontend/src/components/HeaderSearch.vue"), /<Transition name="glass-pop"/);
+  assert.match(css, /\.header-search-popover[\s\S]*glass-appear/);
   assert.match(read("frontend/src/components/PlaybackBar.vue"), /<Transition name="glass-pop"/);
 });
 
