@@ -288,7 +288,8 @@ button:active:not(:disabled),
   }
 
   .language-preference {
-    position: static;
+    position: relative;
+    z-index: 45;
     transform: none;
     opacity: 1;
     margin: 2px 0 4px;
