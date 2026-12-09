@@ -19,19 +19,25 @@ const route=useRoute(),router=useRouter()
 const library=useLibrary()
 const mobileHeaderHidden=ref(false)
 let lastScrollY=0
+let scrollDelta=0
 function navigate(event:Event){const page=(event as CustomEvent<string>).detail;if(['play','library','popular','admin'].includes(page))void router.push('/'+page)}
 function handleScroll(){
-  if(window.innerWidth>760){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;return}
+  if(window.innerWidth>760){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;scrollDelta=0;return}
   const active=document.activeElement
-  if(active&&(active.id==='header-query'||active.closest?.('.header-search,.account-actions,.palette-picker'))){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;return}
+  if(active&&(active.id==='header-query'||active.closest?.('.header-search,.account-actions,.palette-picker'))){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;scrollDelta=0;return}
   const y=window.scrollY
-  if(y<=24){mobileHeaderHidden.value=false}
-  else if(y-lastScrollY>10&&y>56){mobileHeaderHidden.value=true}
-  else if(lastScrollY-y>8){mobileHeaderHidden.value=false}
+  if(y<=48){mobileHeaderHidden.value=false;lastScrollY=Math.max(0,y);scrollDelta=0;return}
+  const maxY=Math.max(0,document.documentElement.scrollHeight-window.innerHeight)
+  if(maxY>0&&y>=maxY-24){lastScrollY=y;scrollDelta=0;return}
+  const step=y-lastScrollY
+  if(step===0)return
+  scrollDelta=(Math.sign(step)===Math.sign(scrollDelta))?scrollDelta+step:step
+  if(scrollDelta>16&&y>110){mobileHeaderHidden.value=true;scrollDelta=0}
+  else if(scrollDelta<-12){mobileHeaderHidden.value=false;scrollDelta=0}
   lastScrollY=y
 }
 function handleKey(event:KeyboardEvent){if(event.key==='Escape'&&dashboard.drawerOpen)dashboard.drawerOpen=false}
-watch(()=>route.path,async()=>{dashboard.drawerOpen=false;mobileHeaderHidden.value=false;lastScrollY=0;await nextTick();window.scrollTo({top:0,behavior:'instant'});document.querySelector<HTMLElement>('main h2')?.focus({preventScroll:true})})
+watch(()=>route.path,async()=>{dashboard.drawerOpen=false;mobileHeaderHidden.value=false;lastScrollY=0;scrollDelta=0;await nextTick();window.scrollTo({top:0,behavior:'instant'});document.querySelector<HTMLElement>('main h2')?.focus({preventScroll:true})})
 onMounted(()=>{window.addEventListener('musicbot:navigate',navigate);window.addEventListener('scroll',handleScroll,{passive:true});document.addEventListener('keydown',handleKey)})
 onBeforeUnmount(()=>{window.removeEventListener('musicbot:navigate',navigate);window.removeEventListener('scroll',handleScroll);document.removeEventListener('keydown',handleKey)})
 </script>

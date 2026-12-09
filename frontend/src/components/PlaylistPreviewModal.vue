@@ -18,13 +18,16 @@ const newName = ref('')
 const importError = ref('')
 const eligibleTargets = computed(() => library.playlists.value.filter(item => !item.source_url))
 const activeSong = ref(props.song)
+const libraryNeedsLoad = computed(() => library.loading.value && (!library.payload.value || library.payload.value.revision !== activeSong.value.save_revision))
 watch(()=>props.song, song=>activeSong.value=song)
 
 onMounted(() => {
   dialog.value?.showModal()
   if (props.song.kind === 'playlist' && props.song.save_revision) {
     newName.value = props.song.title.slice(0,60)
-    void library.load(true)
+    if (!library.payload.value || library.payload.value.revision !== props.song.save_revision) {
+      void library.load(true)
+    }
   }
 })
 onBeforeUnmount(() => {if(dialog.value?.open)dialog.value.close()})
@@ -90,7 +93,7 @@ async function addSelected(){
    </div>
    <template v-if="importMode==='existing'">
     <label for="r23-target">{{t('r23.destination')}}</label>
-    <select id="r23-target" v-model="targetId" :disabled="importing || library.loading.value">
+    <select id="r23-target" v-model="targetId" :disabled="importing || libraryNeedsLoad">
      <option v-for="item in eligibleTargets" :key="item.id" :value="item.id">{{library.playlistLabel(item)}}</option>
     </select>
    </template>
@@ -105,7 +108,7 @@ async function addSelected(){
   <footer class="playlist-modal-footer">
    <button type="button" class="subtle" @click="emit('close')">{{t('m0253')}}</button>
    <button type="button" class="primary" :disabled="!usable||!activeSong.allowed||!activeSong.selected.length||submitting||importing||activeSong.pending||dashboard.busy" :aria-busy="submitting" @click="addSelected">{{t('m0088')}}{{activeSong.selected.length}}{{t('m0089')}}</button>
-   <button v-if="activeSong.kind==='playlist' && activeSong.save_revision" type="button" class="primary import-submit" :disabled="!usable || importing || submitting || library.loading.value || library.busy.value || !activeSong.selected.length || !activeSong.allowed || (importMode==='new'?!newName.trim():!eligibleTargets.some(item=>item.id===targetId))" :aria-busy="importing" @click="importSelection">{{importing?t('m0121'):t('r23.import')}}</button>
+   <button v-if="activeSong.kind==='playlist' && activeSong.save_revision" type="button" class="primary import-submit" :disabled="!usable || importing || submitting || libraryNeedsLoad || library.busy.value || !activeSong.selected.length || !activeSong.allowed || (importMode==='new'?!newName.trim():!eligibleTargets.some(item=>item.id===targetId))" :aria-busy="importing" @click="importSelection">{{importing?t('m0121'):t('r23.import')}}</button>
   </footer>
  </dialog>
 </template>

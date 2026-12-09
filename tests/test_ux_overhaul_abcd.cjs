@@ -56,3 +56,15 @@ test("Batch D: search clear button, playlist mode badge, and bar-title link icon
   assert.match(search, /search-mode-badge/);
   assert.match(bar, /bar-title-link-icon/);
 });
+
+test("Post-deploy UX fixes: mobile .page-tabs preserved, circular radio, pill segmented control, instant playlist import", () => {
+  const css = read("frontend/src/styles/ux-overhaul.css");
+  const ws = read("frontend/src/views/Workspace.vue");
+  const modal = read("frontend/src/components/PlaylistPreviewModal.vue");
+  assert.doesNotMatch(css, /#dashboard\.mobile-header-hidden\s+\.sidebar/);
+  assert.match(css, /\.header-playlist-import\s+\.import-mode\s+input\[type="radio"\][\s\S]*border-radius:\s*50%/);
+  assert.match(css, /\.queue-filters\s+button\s*\{[\s\S]*border-radius:\s*999px/);
+  assert.match(ws, /document\.documentElement\.scrollHeight/);
+  assert.match(modal, /libraryNeedsLoad/);
+  assert.match(modal, /library\.payload\.value\.revision !== props\.song\.save_revision/);
+});

@@ -288,35 +288,35 @@ button:active:not(:disabled),
   }
 
   .language-preference {
-    position: sticky;
-    top: var(--safe-top, 0px);
-    z-index: 42;
+    position: static;
+    transform: none;
+    opacity: 1;
     margin: 2px 0 4px;
     padding: 0 12px;
-    transition: transform 220ms var(--spring), opacity 180ms ease;
   }
 
+  /* Keep .sidebar in normal flow with no transform/opacity so child .page-tabs stays fixed at bottom */
   .sidebar {
-    position: sticky;
-    top: calc(var(--safe-top, 0px) + 42px);
-    z-index: 41;
+    position: static;
+    transform: none !important;
+    opacity: 1 !important;
     padding: 6px 12px;
     gap: 8px;
-    transition: transform 220ms var(--spring), opacity 180ms ease;
   }
 
   .page-heading {
     position: sticky;
-    top: calc(var(--safe-top, 0px) + 92px);
+    top: var(--safe-top, 0px);
     z-index: 40;
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 8px;
     margin: 0 0 10px;
-    padding: 4px 0 6px;
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(14px);
-    -webkit-backdrop-filter: blur(14px);
-    transition: transform 220ms var(--spring), opacity 180ms ease;
+    padding: 6px 0 8px;
+    background: color-mix(in srgb, var(--bg) 94%, transparent);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease;
+    will-change: transform, opacity;
   }
 
   .page-heading .header-search {
@@ -333,10 +333,8 @@ button:active:not(:disabled),
     display: none;
   }
 
-  body:has(#dashboard.mobile-header-hidden) .language-preference,
-  #dashboard.mobile-header-hidden .sidebar,
   #dashboard.mobile-header-hidden .page-heading {
-    transform: translateY(-130%);
+    transform: translateY(calc(-100% - var(--safe-top, 0px) - 12px));
     opacity: 0;
     pointer-events: none;
   }
@@ -491,5 +489,41 @@ button:active:not(:disabled),
   .queue-list-leave-active,
   .queue-list-move {
     transition: none !important;
+  }
+}
+
+/* Circular radio inputs in playlist import modal (44px touch target kept on label) */
+.header-playlist-import .import-mode label {
+  min-height: 44px;
+  padding: 4px 6px;
+  cursor: pointer;
+  user-select: none;
+}
+.header-playlist-import .import-mode input[type="radio"] {
+  width: 18px;
+  height: 18px;
+  min-width: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  border-radius: 50%;
+  flex: 0 0 auto;
+  box-sizing: border-box;
+  accent-color: var(--green);
+}
+
+/* Segmented controls: match button radius to pill indicator and suppress rectangular hover sheen */
+.queue-filters button {
+  border-radius: 999px;
+}
+.queue-filters button:hover:enabled,
+.queue-filters button:active:enabled,
+.page-tabs button:hover:enabled,
+.page-tabs button:active:enabled {
+  box-shadow: none;
+}
+@media (min-width: 761px) {
+  .sidebar .page-tabs button {
+    border-radius: 14px;
   }
 }
