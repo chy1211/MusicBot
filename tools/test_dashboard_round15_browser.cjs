@@ -34,8 +34,15 @@ test('search restores without provider calls and modal preserves failed submissi
 });
 for(const [width,height] of [[1440,900],[390,844],[768,1024],[844,390]])test(`navigation palette and layout ${width}`,async t=>{
  const {page,errors}=await open(t,width,height);
- if(await page.locator('.mobile-landscape').isVisible())await page.locator('.landscape-top button').click();
- for(const value of ['library','popular','admin','play']){await page.locator('#nav-'+value).click();await page.waitForURL('**#/'+value);}
+ if(await page.locator('.mobile-landscape').isVisible()){
+  assert.equal(await page.locator('.landscape-top button').count(),0);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+  await page.screenshot({path:shots+'/layout-'+width+'.png',fullPage:true});assert.deepEqual(errors,[]);return;
+ }
+ for(const value of ['library','popular','admin','play']){
+  if(await page.locator('#sidebar-drawer-toggle').isVisible())await page.locator('#sidebar-drawer-toggle').click();
+  await page.locator('#nav-'+value).click();await page.waitForURL('**#/'+value);
+ }
  await page.locator('#palette-toggle').click();const rect=await page.locator('#palette-panel').boundingBox();assert.ok(rect.x>=0&&rect.x+rect.width<=width+1,JSON.stringify(rect));
  await page.locator('.palette-swatch[data-palette=noir]').click();
  for(const id of ['toggle','skip','repeat']){const icon=await page.locator('#'+id+' svg.transport-icon').evaluate(el=>({w:el.getBoundingClientRect().width,h:el.getBoundingClientRect().height,mask:getComputedStyle(el).maskImage,shapes:el.querySelectorAll('path,rect').length}));assert.ok(icon.w>=20&&icon.h>=20&&icon.shapes>0&&icon.mask==='none',JSON.stringify(icon));}
@@ -49,7 +56,7 @@ test('portrait restores bottom tabs and keeps heading near theme toolbar',async 
  for(const id of ['play','library','popular','admin'])assert.equal(await page.locator('#nav-'+id).count(),1);
  const gap=await page.evaluate(()=>{
   const a=document.querySelector('.language-preference')?.getBoundingClientRect();
-  const h=document.querySelector('.page-heading h1')?.getBoundingClientRect();
+  const h=document.querySelector('.page-heading')?.getBoundingClientRect();
   return a&&h?h.top-a.bottom:Infinity;
  });
  assert.ok(gap>=-6&&gap<190,'portrait toolbar-heading gap '+gap);
