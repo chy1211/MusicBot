@@ -9,7 +9,7 @@ const artist = computed(()=>next.value?.title.match(/^(.{1,70}?)\s+[-–—]\s+\
 </script>
 <template>
  <section class="card next-track-card" :aria-label="t('player.next')">
-  <h2>{{t('player.next')}} <small>({{t('player.nextHint')}})</small></h2>
+  <h2>{{t('player.next')}}</h2>
   <div v-if="next" class="next-track-entry">
    <div class="next-track-row">
     <img v-if="safeURL(next.thumbnail)" :src="safeURL(next.thumbnail)" alt="" loading="lazy" referrerpolicy="no-referrer">

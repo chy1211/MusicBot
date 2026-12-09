@@ -1,0 +1,488 @@
+/* UX/UI & Motion Overhaul (Batch A-D) - Apple HIG aligned */
+
+/* Batch A1: Unify all loading states to button pulse/blink; disable spinners */
+.is-loading::before,
+#enqueue[aria-busy="true"]::before,
+.preview-actions button[aria-busy="true"]::before,
+.library-toolbar button[aria-busy="true"]::before,
+.popular-add[aria-busy="true"]::before {
+  display: none !important;
+  content: none !important;
+  animation: none !important;
+}
+
+.is-loading,
+button[aria-busy="true"],
+a.is-loading {
+  animation: notice-blink 1.2s ease-in-out infinite;
+}
+
+/* Batch A2: Vue Transition & TransitionGroup motion language */
+.view-fade-enter-active,
+.view-fade-leave-active {
+  transition: opacity 180ms ease, transform 200ms var(--spring);
+}
+.view-fade-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.view-fade-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+.glass-pop-enter-active,
+.glass-pop-leave-active {
+  transition: opacity 180ms ease, transform 220ms var(--spring);
+}
+.glass-pop-enter-from,
+.glass-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.94) translateY(-4px);
+}
+
+.lyrics-slide-enter-active,
+.lyrics-slide-leave-active {
+  transition: opacity 200ms ease, transform 240ms var(--spring);
+}
+.lyrics-slide-enter-from,
+.lyrics-slide-leave-to {
+  opacity: 0;
+  transform: translateY(14px);
+}
+
+.backdrop-fade-enter-active,
+.backdrop-fade-leave-active {
+  transition: opacity 200ms ease;
+}
+.backdrop-fade-enter-from,
+.backdrop-fade-leave-to {
+  opacity: 0;
+}
+
+dialog[open] {
+  animation: glass-appear 240ms var(--spring);
+}
+dialog[open]::backdrop {
+  animation: backdrop-fade-in 200ms ease;
+}
+@keyframes backdrop-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.queue-list-enter-active,
+.queue-list-leave-active {
+  transition: opacity 200ms ease, transform 240ms var(--spring);
+}
+.queue-list-enter-from,
+.queue-list-leave-to {
+  opacity: 0;
+  transform: translateY(-8px);
+}
+#queue:not(:has(.drag-active)) .queue-list-move {
+  transition: transform 280ms var(--spring);
+}
+
+/* Batch A3: Unified Apple micro-scale button feedback & heart spring pop */
+button,
+.login-button,
+summary {
+  transition: background-color 160ms ease, border-color 160ms ease, color 160ms ease, filter 160ms ease, transform 180ms var(--spring);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button:hover:not(:disabled),
+  .login-button:hover:not([aria-disabled="true"]) {
+    filter: brightness(1.06);
+  }
+}
+
+button:active:not(:disabled),
+.login-button:active:not([aria-disabled="true"]) {
+  transform: scale(0.97);
+}
+
+@keyframes heart-pop {
+  0% { transform: scale(1); }
+  40% { transform: scale(1.32); }
+  70% { transform: scale(0.92); }
+  100% { transform: scale(1); }
+}
+
+#favorite[aria-pressed="true"],
+.library-save[aria-pressed="true"],
+.save-to-library[aria-pressed="true"],
+.landscape-favorite[aria-pressed="true"] {
+  animation: heart-pop 340ms var(--spring);
+}
+
+/* Batch B: Compact Next Track & Collapsible Activity Card */
+.next-track-card h2 {
+  margin-bottom: 10px;
+}
+
+.activity-collapsible {
+  padding: 0;
+  overflow: hidden;
+}
+.activity-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 20px;
+  cursor: pointer;
+  list-style: none;
+  min-height: 44px;
+  user-select: none;
+}
+.activity-summary::-webkit-details-marker {
+  display: none;
+}
+.activity-summary h2 {
+  margin: 0;
+  flex: 1;
+}
+.activity-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 22px;
+  padding: 0 7px;
+  border-radius: 999px;
+  background: var(--raised);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.activity-summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid var(--muted);
+  border-bottom: 2px solid var(--muted);
+  transform: rotate(45deg);
+  transition: transform 200ms var(--spring);
+  margin-left: 4px;
+}
+.activity-collapsible[open] .activity-summary::after {
+  transform: rotate(225deg);
+}
+.activity-body {
+  padding: 0 20px 18px;
+  animation: glass-appear 200ms ease;
+}
+
+/* Batch D: Global control alignment, search mode badge & clear button, bar-title affordance */
+.language-preference {
+  align-items: center;
+  gap: 8px;
+}
+.language-preference #palette-toggle,
+.language-preference #theme-toggle,
+.language-preference #dashboard-language {
+  height: 40px;
+  min-height: 40px;
+  border-radius: 12px;
+}
+.page-heading #user-profile {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+}
+.page-heading #user-profile .account-actions > summary {
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 12px;
+}
+
+.header-search-form input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.search-mode-badge {
+  flex: 0 0 auto;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  background: var(--raised);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+.search-mode-badge.is-playlist {
+  background: color-mix(in srgb, var(--green) 16%, transparent);
+  color: var(--green);
+  border-color: color-mix(in srgb, var(--green) 42%, transparent);
+}
+.search-clear-btn {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+#bar-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  min-width: 0;
+}
+.bar-title-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.bar-title-link-icon {
+  flex: 0 0 auto;
+  opacity: 0.65;
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+@media (hover: hover) and (pointer: fine) {
+  #bar-title:hover:enabled .bar-title-text {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  #bar-title:hover:enabled .bar-title-link-icon {
+    opacity: 1;
+    transform: translate(1px, -1px);
+  }
+}
+
+.sidebar-drawer-toggle {
+  display: none;
+}
+.sidebar-backdrop {
+  display: none;
+}
+
+/* Batch C1: iPhone Portrait compact 2-row top chrome + auto-hide on scroll */
+@media (max-width: 760px) {
+  .sidebar .brand,
+  .page-heading h1,
+  #play-view > .next-track-card {
+    display: none !important;
+  }
+
+  .language-preference {
+    position: sticky;
+    top: var(--safe-top, 0px);
+    z-index: 42;
+    margin: 2px 0 4px;
+    padding: 0 12px;
+    transition: transform 220ms var(--spring), opacity 180ms ease;
+  }
+
+  .sidebar {
+    position: sticky;
+    top: calc(var(--safe-top, 0px) + 42px);
+    z-index: 41;
+    padding: 6px 12px;
+    gap: 8px;
+    transition: transform 220ms var(--spring), opacity 180ms ease;
+  }
+
+  .page-heading {
+    position: sticky;
+    top: calc(var(--safe-top, 0px) + 92px);
+    z-index: 40;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    margin: 0 0 10px;
+    padding: 4px 0 6px;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    transition: transform 220ms var(--spring), opacity 180ms ease;
+  }
+
+  .page-heading .header-search {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .page-heading #user-profile {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .page-heading #user-name {
+    display: none;
+  }
+
+  body:has(#dashboard.mobile-header-hidden) .language-preference,
+  #dashboard.mobile-header-hidden .sidebar,
+  #dashboard.mobile-header-hidden .page-heading {
+    transform: translateY(-130%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .search-clear-btn {
+    min-width: 40px;
+    min-height: 40px;
+    width: 40px;
+    height: 40px;
+  }
+}
+
+/* Batch C2: iPhone Landscape locked landscape player & short-height protection */
+@media (orientation: landscape) and (max-height: 500px) {
+  #dashboard:has(.mobile-landscape:not([hidden])) main,
+  #dashboard:has(.mobile-landscape:not([hidden])) .sidebar,
+  #dashboard:has(.mobile-landscape:not([hidden])) .playback-bar,
+  #dashboard:has(.mobile-landscape:not([hidden])) .language-preference {
+    display: none !important;
+  }
+  #dashboard:has(.mobile-landscape:not([hidden])) .mobile-landscape {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+    gap: min(4vw, 24px);
+    position: fixed;
+    inset: 0;
+    z-index: 180;
+    padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 20px)
+      calc(var(--safe-bottom) + 10px) calc(var(--safe-left) + 20px);
+    background: var(--bg);
+    overflow: auto;
+    align-items: center;
+  }
+  .landscape-top {
+    justify-content: center;
+  }
+}
+
+/* Batch C3: iPad Portrait (761-1024px portrait) collapsible drawer + horizontal stage */
+@media (min-width: 761px) and (max-width: 1024px) and (orientation: portrait) {
+  #play-view > .next-track-card {
+    display: none !important;
+  }
+
+  .sidebar-drawer-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    border-radius: 12px;
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 130;
+    background: rgba(0, 0, 0, 0.42);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+
+  #dashboard-sidebar.sidebar {
+    position: fixed;
+    top: max(12px, var(--safe-top, 0px));
+    bottom: max(12px, var(--safe-bottom, 0px));
+    left: max(12px, var(--safe-left, 0px));
+    width: 248px;
+    z-index: 140;
+    transform: translateX(calc(-100% - 28px));
+    transition: transform 260ms var(--spring);
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+  }
+
+  #dashboard.drawer-open #dashboard-sidebar.sidebar {
+    transform: translateX(0);
+  }
+
+  main {
+    margin-left: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
+
+  .page-heading {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .page-heading h1 {
+    grid-column: 2;
+    grid-row: 1;
+  }
+  .page-heading #user-profile {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  .page-heading .header-search {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  #play-view > .listening-stage {
+    flex-direction: row;
+    align-items: center;
+    gap: 22px;
+    padding: 20px 24px;
+  }
+
+  .stage-art {
+    width: 136px;
+    align-self: center;
+  }
+}
+
+/* Batch C3: iPad Landscape (1024-1439px) early asymmetric 2-column grid */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  #play-view {
+    grid-template-columns: minmax(290px, 0.72fr) minmax(0, 1.28fr);
+    gap: 18px;
+  }
+}
+
+/* Reduced motion guardrails */
+@media (prefers-reduced-motion: reduce) {
+  .is-loading,
+  button[aria-busy="true"],
+  a.is-loading,
+  dialog[open],
+  dialog[open]::backdrop,
+  #favorite[aria-pressed="true"],
+  .library-save[aria-pressed="true"],
+  .save-to-library[aria-pressed="true"],
+  .landscape-favorite[aria-pressed="true"],
+  .activity-body {
+    animation: none !important;
+  }
+  .view-fade-enter-active,
+  .view-fade-leave-active,
+  .glass-pop-enter-active,
+  .glass-pop-leave-active,
+  .lyrics-slide-enter-active,
+  .lyrics-slide-leave-active,
+  .backdrop-fade-enter-active,
+  .backdrop-fade-leave-active,
+  .queue-list-enter-active,
+  .queue-list-leave-active,
+  .queue-list-move {
+    transition: none !important;
+  }
+}

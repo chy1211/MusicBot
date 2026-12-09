@@ -68,9 +68,6 @@ watch(library.saveDialogOpen, async open => {
   <section id="library-panel" class="card library-page" :class="{ 'detail-open': library.detailOpen.value }" :hidden="!visible" aria-labelledby="library-heading">
     <header class="section-top library-page-heading">
       <div><p class="eyebrow">{{ t('m0232') }}</p><h2 id="library-heading">{{ t('m0232') }}</h2></div>
-      <button id="library-refresh" type="button" class="subtle" :disabled="library.loading.value || library.busy.value" :aria-busy="library.loading.value" @click="library.load()">
-        {{ library.loading.value ? t('m0217') : t('m0269') }}
-      </button>
     </header>
 
     <div v-if="library.loading.value && !library.payload.value" class="library-loading" role="status" aria-live="polite">

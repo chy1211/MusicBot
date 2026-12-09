@@ -48,11 +48,11 @@ onBeforeUnmount(()=>{document.removeEventListener('click',outsidePalette);docume
         <circle cx="7.5" cy="10" r=".9"/><circle cx="11" cy="6.9" r=".9"/><circle cx="15.6" cy="7.8" r=".9"/><circle cx="6.9" cy="14.5" r=".9"/>
       </svg>
     </button>
-    <div v-if="paletteOpen" id="palette-panel" ref="palettePanel" class="palette-panel" role="radiogroup" :aria-label="t('palette')" @keydown="movePalette">
+    <Transition name="glass-pop"><div v-if="paletteOpen" id="palette-panel" ref="palettePanel" class="palette-panel" role="radiogroup" :aria-label="t('palette')" @keydown="movePalette">
       <button v-for="item in palettes" :key="item" type="button" class="palette-swatch" :data-palette="item" role="radio" :aria-checked="palette===item" :aria-label="t(paletteLabels[item])" :title="t(paletteLabels[item])" :tabindex="palette===item?0:-1" @click="choosePalette(item)">
         <span aria-hidden="true" :style="{backgroundColor:paletteColors[item]}"/>
       </button>
-    </div>
+    </div></Transition>
     </div>
     <button id="theme-toggle" type="button" :disabled="palette==='noir'||palette==='iris'" :data-mode="mode" :aria-label="t(mode === 'light' ? 'theme.light' : 'theme.dark')" @click="toggle"><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></svg></button>
     <label for="dashboard-language">{{ t('language') }}</label><select id="dashboard-language" :value="locale" :aria-label="t('language')" @change="setLocale(($event.target as HTMLSelectElement).value)"><option value="en">{{ t('language.en') }}</option><option value="zh-TW">{{ t('language.zh-TW') }}</option></select>

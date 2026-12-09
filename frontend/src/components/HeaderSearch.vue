@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {ref, watch, nextTick} from 'vue'
+import {computed, ref, watch, nextTick} from 'vue'
 import PlaylistPreviewModal from './PlaylistPreviewModal.vue'
 import {headerRequests as requests, resolveHeaderQuery as resolveQuery, confirmHeaderPreview as confirmPreview, clearHeaderPreview as clearPreview, type Preview} from '../composables/useRequests'
 import {dashboard, usable} from '../store'
@@ -9,7 +9,9 @@ const playlist=ref<Preview|null>(null)
 const open=ref(false)
 const input=ref<HTMLInputElement|null>(null)
 const keyword=ref('')
+const isPlaylistInput=computed(()=>/([?&]list=|\/playlist\/|\/album\/|music\.youtube\.com\/playlist)/i.test(keyword.value.trim()))
 let submitted=''
+function clearKeyword(){keyword.value='';change();void nextTick(()=>input.value?.focus())}
 watch(()=>dashboard.epoch,()=>{open.value=false;keyword.value='';submitted='';playlist.value=null})
 function change(){open.value=false;submitted='';clearPreview()}
 function restore(){if(keyword.value.trim()===submitted && submitted && requests.results.length && !requests.loading)open.value=true}
@@ -58,16 +60,18 @@ function versionLabel(value?:string):string {
   <form class="header-search-form" role="search" @submit.prevent="search">
    <label class="sr-only" for="header-query">{{t('m0246')}}</label>
    <input id="header-query" ref="input" v-model="keyword" type="search" maxlength="2000" :placeholder="t('m0247')" @input="change" autocomplete="off" @focus="restore" @click="restore">
+   <span v-if="keyword.trim()" class="search-mode-badge" :class="{'is-playlist':isPlaylistInput}">{{t(isPlaylistInput?'search.modePlaylist':'search.modeTrack')}}</span>
+   <button v-if="keyword" id="header-query-clear" type="button" class="search-clear-btn subtle" :aria-label="t('search.clear')" @click="clearKeyword">×</button>
    <button class="primary" type="submit" :disabled="!usable||!keyword.trim()||requests.loading" :aria-busy="requests.loading">{{t(requests.loading?'resolve.resolving':'m0248')}}</button>
   </form>
-  <div v-if="open&&requests.results.length" class="header-search-popover" role="region" :aria-label="t('m0252')">
+  <Transition name="glass-pop"><div v-if="open&&requests.results.length" class="header-search-popover" role="region" :aria-label="t('m0252')">
    <div class="header-search-title"><strong>{{t('m0252')}}</strong><button type="button" class="subtle" :aria-label="t('m0253')" @click="open=false">×</button></div>
    <ul><li v-for="song in requests.results" :key="song.preview_id" class="header-result">
     <img v-if="safeURL(song.thumbnail)" :src="safeURL(song.thumbnail)" alt="" loading="lazy" referrerpolicy="no-referrer">
     <div class="header-result-copy"><strong>{{song.title}}</strong><small v-if="song.artist">{{song.artist}}</small><small v-if="song.source">{{song.source}}</small><small v-if="versionLabel(song.version)">{{t('search.titleTagged')}}{{versionLabel(song.version)}}</small><small>{{song.duration?duration(song.duration):t('m0085')}}</small><small v-if="song.reason">{{song.reason}}</small></div>
     <button type="button" :disabled="!usable||!song.allowed||song.pending||dashboard.busy" :aria-label="song.kind==='playlist'?t('m0252'):t('m0612')+' '+song.title" :aria-busy="song.pending" @click="add(song)">{{song.kind==='playlist'?t('m0252'):'＋'}}</button>
    </li></ul>
-  </div>
+  </div></Transition>
   <p v-if="requests.error" class="reason" role="alert">{{requests.error}}</p>
   <PlaylistPreviewModal v-if="playlist" :song="playlist" @close="dismissPlaylist" @done="finishPlaylist" @imported="dismissPlaylist"/>
  </div></template>

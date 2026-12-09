@@ -12,7 +12,7 @@ test('route views load on demand, global controls remain mounted', () => {
   const view = read('frontend/src/views/Workspace.vue');
   for (const name of ['PlayView','LibraryView','PopularView','AdminView']) {
     assert.match(view, new RegExp(`defineAsyncComponent\\(\\(\\)=>import\\('./${name}\\.vue'\\)\\)`));
-    assert.match(view, new RegExp(`<${name} v-if=`));
+    assert.match(view, new RegExp(`<${name} v-(?:else-)?if=`));
   }
   assert.match(view, /<PlaybackBar\/>/);
   assert.match(view, /<LyricsPanel\/>/);

@@ -1,9 +1,10 @@
 "use strict";
 const {test}=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
 const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p),'utf8');
-test('landscape player is conditional and has an escape route',()=>{
+test('landscape player is conditional and locked without broken exit fallback',()=>{
  const code=read('frontend/src/components/MobileLandscapePlayer.vue');
- assert.match(code,/class="mobile-landscape"/);assert.match(code,/@click="exit=true"/);
+ assert.match(code,/class="mobile-landscape"/);
+ assert.doesNotMatch(code,/@click="exit=true"/);
  assert.match(code,/@click="run\(state\?\.status/);
 });
 test('phone media breakpoints preserve safe areas',()=>{

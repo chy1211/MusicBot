@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {defineAsyncComponent,onMounted,onBeforeUnmount,watch,nextTick} from 'vue'
+import {defineAsyncComponent,onMounted,onBeforeUnmount,ref,watch,nextTick} from 'vue'
 import {useRoute,useRouter} from 'vue-router'
 import {dashboard} from '../store'
 import {t} from '../composables/useLocale'
@@ -17,8 +17,22 @@ import LyricsPanel from '../components/LyricsPanel.vue'
 import PlaybackBar from '../components/PlaybackBar.vue'
 const route=useRoute(),router=useRouter()
 const library=useLibrary()
+const mobileHeaderHidden=ref(false)
+let lastScrollY=0
 function navigate(event:Event){const page=(event as CustomEvent<string>).detail;if(['play','library','popular','admin'].includes(page))void router.push('/'+page)}
-watch(()=>route.path,async()=>{await nextTick();window.scrollTo({top:0,behavior:'instant'});document.querySelector<HTMLElement>('main h2')?.focus({preventScroll:true})})
-onMounted(()=>window.addEventListener('musicbot:navigate',navigate));onBeforeUnmount(()=>window.removeEventListener('musicbot:navigate',navigate))
+function handleScroll(){
+  if(window.innerWidth>760){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;return}
+  const active=document.activeElement
+  if(active&&(active.id==='header-query'||active.closest?.('.header-search,.account-actions,.palette-picker'))){mobileHeaderHidden.value=false;lastScrollY=window.scrollY;return}
+  const y=window.scrollY
+  if(y<=24){mobileHeaderHidden.value=false}
+  else if(y-lastScrollY>10&&y>56){mobileHeaderHidden.value=true}
+  else if(lastScrollY-y>8){mobileHeaderHidden.value=false}
+  lastScrollY=y
+}
+function handleKey(event:KeyboardEvent){if(event.key==='Escape'&&dashboard.drawerOpen)dashboard.drawerOpen=false}
+watch(()=>route.path,async()=>{dashboard.drawerOpen=false;mobileHeaderHidden.value=false;lastScrollY=0;await nextTick();window.scrollTo({top:0,behavior:'instant'});document.querySelector<HTMLElement>('main h2')?.focus({preventScroll:true})})
+onMounted(()=>{window.addEventListener('musicbot:navigate',navigate);window.addEventListener('scroll',handleScroll,{passive:true});document.addEventListener('keydown',handleKey)})
+onBeforeUnmount(()=>{window.removeEventListener('musicbot:navigate',navigate);window.removeEventListener('scroll',handleScroll);document.removeEventListener('keydown',handleKey)})
 </script>
-<template><div id="dashboard" :hidden="!dashboard.authenticated"><a class="skip-link" href="#main-content">{{ t('m0231') }}</a><Sidebar/><main id="main-content" tabindex="-1"><PageHeader/><PlayView v-if="dashboard.authenticated&&['/','/play'].includes(route.path)"/><PopularView v-if="dashboard.authenticated&&route.path==='/popular'"/><LibraryView v-if="dashboard.authenticated&&(route.path==='/library'||library.saveDialogOpen.value)"/><AdminView v-if="dashboard.authenticated&&route.path==='/admin'"/><footer id="identity-note"><span class="identity-note-copy">{{ t(dashboard.authMode==='discord'?'m0046':'m0047') }}</span><span id="app-version">{{APP_VERSION}}</span></footer></main><Dialogs/><LyricsPanel/><PlaybackBar/><MobileLandscapePlayer/></div></template>
+<template><div id="dashboard" :class="{'mobile-header-hidden':mobileHeaderHidden,'drawer-open':dashboard.drawerOpen}" :hidden="!dashboard.authenticated"><a class="skip-link" href="#main-content">{{ t('m0231') }}</a><Transition name="backdrop-fade"><div v-if="dashboard.drawerOpen" class="sidebar-backdrop" aria-hidden="true" @click="dashboard.drawerOpen=false"/></Transition><Sidebar/><main id="main-content" tabindex="-1"><PageHeader/><Transition name="view-fade" mode="out-in"><PlayView v-if="dashboard.authenticated&&['/','/play'].includes(route.path)" key="play"/><PopularView v-else-if="dashboard.authenticated&&route.path==='/popular'" key="popular"/><LibraryView v-else-if="dashboard.authenticated&&route.path==='/library'" key="library"/><AdminView v-else-if="dashboard.authenticated&&route.path==='/admin'" key="admin"/></Transition><LibraryView v-if="dashboard.authenticated&&route.path!=='/library'&&library.saveDialogOpen.value"/><footer id="identity-note"><span class="identity-note-copy">{{ t(dashboard.authMode==='discord'?'m0046':'m0047') }}</span><span id="app-version">{{APP_VERSION}}</span></footer></main><Dialogs/><LyricsPanel/><PlaybackBar/><MobileLandscapePlayer/></div></template>
