@@ -287,9 +287,10 @@ button:active:not(:disabled),
     display: none !important;
   }
 
+  #app > .language-preference,
   .language-preference {
     position: relative;
-    z-index: 45;
+    z-index: 50;
     transform: none;
     opacity: 1;
     margin: 2px 0 4px;
