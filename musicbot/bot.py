@@ -183,6 +183,7 @@ discord_bot_perms.request_to_speak = True
 #  --  Using tinytag to extract meta data from files and index it.
 
 
+from .services import PLAYBACK_SERVICE, QUEUE_SERVICE, VOICE_SERVICE
 from .commands import (
     AdminCommandsMixin,
     DevCommandsMixin,
@@ -210,6 +211,9 @@ class MusicBot(
         use_certifi: bool = False,
     ) -> None:
         log.info("Initializing MusicBot %s", BOTVERSION)
+        self.playback_service = PLAYBACK_SERVICE
+        self.queue_service = QUEUE_SERVICE
+        self.voice_service = VOICE_SERVICE
         load_opus_lib()
 
         if config_file is None:

@@ -386,7 +386,7 @@ class DashboardMutationRoutes:
                     check_token = CONFIRMED_ENTRY_CHECK.set(ConfirmedEntryCheck(validate_next))
                     try:
                         response = await self.run_preview_add(guild, owner, request, preview, query,
-                            getattr(self.bot, "cmd_" + action)(
+                            getattr(self.facade, "cmd_" + action)(
                                 message=None, player=player, channel=channel, guild=guild,
                                 author=owner, permissions=permissions, leftover_args=[],
                                 song_url=query.strip()))
@@ -406,7 +406,7 @@ class DashboardMutationRoutes:
                 # dashboard reporting shares the activity log integer format.
                 response = Response(_D("Seek: %(seconds)s seconds", ssd) % {"seconds": data["position"]})
             elif action in ("pause", "resume"):
-                response = await getattr(self.bot, "cmd_" + action)(ssd, player)
+                response = await getattr(self.facade, "cmd_" + action)(ssd, player)
             elif action == "skip":
                 response = await self.facade.cmd_skip(
                     ssd_=ssd, guild=guild, player=player, author=owner,
@@ -451,14 +451,12 @@ class DashboardMutationRoutes:
                 size = len(player.playlist.entries)
                 source = self.integer(data, "from", 1, size) - 1
                 target = self.integer(data, "to", 1, size) - 1
-                # Same Playlist primitives as cmd_move, without its awaited
-                # Discord animation/message before the mutation (race window).
-                entry = player.playlist.delete_entry_at_index(source)
-                player.playlist.insert_entry_at_index(target, entry)
+                # Shared atomic queue mutation via QueueService.
+                self.facade.move_queue_entry(player, source, target)
                 if self.discord_auth:
                     response = Response(_D("Moved track %(source)s to position %(target)s.", ssd) % {"source":source+1,"target":target+1})
             elif action == "shuffle":
-                player.playlist.shuffle()
+                self.facade.shuffle_queue(player)
                 if self.discord_auth:
                     response = Response(_D("Queue shuffled.", ssd))
             if isinstance(response, ErrorResponse):

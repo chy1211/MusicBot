@@ -3,6 +3,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..services import PLAYBACK_SERVICE, QUEUE_SERVICE, VOICE_SERVICE
+
 
 class BotFacade:
     """Typed boundary between dashboard HTTP routes and the Discord MusicBot instance.
@@ -84,3 +86,30 @@ class BotFacade:
 
     async def cmd_remove(self, *args: Any, **kwargs: Any) -> Any:
         return await self._bot.cmd_remove(*args, **kwargs)
+
+    @property
+    def playback_service(self) -> Any:
+        return getattr(self._bot, "playback_service", None) or PLAYBACK_SERVICE
+
+    @property
+    def queue_service(self) -> Any:
+        return getattr(self._bot, "queue_service", None) or QUEUE_SERVICE
+
+    @property
+    def voice_service(self) -> Any:
+        return getattr(self._bot, "voice_service", None) or VOICE_SERVICE
+
+    async def cmd_playnext(self, *args: Any, **kwargs: Any) -> Any:
+        return await self._bot.cmd_playnext(*args, **kwargs)
+
+    async def cmd_pause(self, *args: Any, **kwargs: Any) -> Any:
+        return await self._bot.cmd_pause(*args, **kwargs)
+
+    async def cmd_resume(self, *args: Any, **kwargs: Any) -> Any:
+        return await self._bot.cmd_resume(*args, **kwargs)
+
+    def move_queue_entry(self, player: Any, source_index: int, target_index: int) -> Any:
+        return self.queue_service.move(player, source_index, target_index)
+
+    def shuffle_queue(self, player: Any) -> int:
+        return self.queue_service.shuffle(player)

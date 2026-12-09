@@ -55,6 +55,7 @@ from ..entry import LocalFilePlaylistEntry, StreamPlaylistEntry, URLPlaylistEntr
 from ..i18n import _D, _L, _Dd
 from ..permissions import PermissionGroup, Permissions, PermissionsDefaults
 from ..player import MusicPlayer
+from ..services import QUEUE_SERVICE
 from ..spotify import Spotify
 from ..utils import (
     _func_,
@@ -328,11 +329,8 @@ class QueueCommandsMixin:
         except (ValueError, IndexError) as e:
             raise exceptions.CommandError("Song positions must be integers!") from e
 
-        for i in indexes:
-            if i < 0 or i > len(player.playlist.entries) - 1:
-                raise exceptions.CommandError(
-                    "You gave a position outside the playlist size!"
-                )
+        svc = getattr(self, "queue_service", None) or QUEUE_SERVICE
+        svc.move(player, indexes[0], indexes[1])
 
         await self.safe_send_message(
             channel,
@@ -344,10 +342,6 @@ class QueueCommandsMixin:
                 % {"from": indexes[0] + 1, "to": indexes[1] + 1},
             ),
         )
-
-        song = player.playlist.delete_entry_at_index(indexes[0])
-
-        player.playlist.insert_entry_at_index(indexes[1], song)
         return None
 
 
@@ -362,7 +356,8 @@ class QueueCommandsMixin:
         Shuffle all tracks in the player queue for the calling guild.
         """
 
-        player.playlist.shuffle()
+        svc = getattr(self, "queue_service", None) or QUEUE_SERVICE
+        svc.shuffle(player)
 
         cards = [
             "\N{BLACK SPADE SUIT}",

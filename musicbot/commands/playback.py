@@ -54,6 +54,7 @@ from ..entry import LocalFilePlaylistEntry, StreamPlaylistEntry, URLPlaylistEntr
 from ..i18n import _D, _L, _Dd
 from ..permissions import PermissionGroup, Permissions, PermissionsDefaults
 from ..player import MusicPlayer
+from ..services import PLAYBACK_SERVICE
 from ..spotify import Spotify
 from ..utils import (
     _func_,
@@ -771,8 +772,6 @@ class PlaybackCommandsMixin:
         """
         # TODO: this command needs TLC.
 
-        option = option.lower() if option else ""
-
         if not player.current_entry:
             return Response(
                 _D(
@@ -781,64 +780,19 @@ class PlaybackCommandsMixin:
                 )
             )
 
-        if option not in ["all", "playlist", "on", "off", "song", ""]:
-            raise exceptions.CommandError(
-                "Invalid sub-command. Use the command `help repeat` for usage examples.",
-            )
-
-        if option in ["all", "playlist"]:
-            player.loopqueue = not player.loopqueue
-            if player.loopqueue:
-                return Response(_D("Playlist is now repeating.", ssd_))
-
-            return Response(
-                _D("Playlist is no longer repeating.", ssd_),
-            )
-
-        if option == "song":
-            player.repeatsong = not player.repeatsong
-            if player.repeatsong:
-                return Response(_D("Player will now loop the current song.", ssd_))
-
-            return Response(_D("Player will no longer loop the current song.", ssd_))
-
-        if option == "on":
-            if player.repeatsong:
-                return Response(_D("Player is already looping a song!", ssd_))
-
-            player.repeatsong = True
-            return Response(_D("Player will now loop the current song.", ssd_))
-
-        if option == "off":
-            # TODO: This will fail to behave is both are somehow on.
-            if player.repeatsong:
-                player.repeatsong = False
-                return Response(
-                    _D("Player will no longer loop the current song.", ssd_)
-                )
-
-            if player.loopqueue:
-                player.loopqueue = False
-                return Response(_D("Playlist is no longer repeating.", ssd_))
-
-            raise exceptions.CommandError("The player is not currently looping.")
-
-        if player.repeatsong:
-            player.loopqueue = True
-            player.repeatsong = False
-            return Response(_D("Playlist is now repeating.", ssd_))
-
-        if player.loopqueue:
-            if len(player.playlist.entries) > 0:
-                message = _D("Playlist is no longer repeating.", ssd_)
-            else:
-                message = _D("Song is no longer repeating.", ssd_)
-            player.loopqueue = False
-        else:
-            player.repeatsong = True
-            message = _D("Song is now repeating.", ssd_)
-
-        return Response(message)
+        svc = getattr(self, "playback_service", None) or PLAYBACK_SERVICE
+        result = svc.apply_repeat_option(player, option)
+        messages = {
+            "loop_all_on": _D("Playlist is now repeating.", ssd_),
+            "loop_all_off": _D("Playlist is no longer repeating.", ssd_),
+            "loop_song_on": _D("Player will now loop the current song.", ssd_),
+            "loop_song_off": _D("Player will no longer loop the current song.", ssd_),
+            "already_song": _D("Player is already looping a song!", ssd_),
+            "cleared_both": _D("Playlist is no longer repeating.", ssd_),
+            "toggle_song_on": _D("Song is now repeating.", ssd_),
+            "toggle_song_off": _D("Song is no longer repeating.", ssd_),
+        }
+        return Response(messages[result.action])
 
 
     @command_helper(desc=_Dd("Pause playback if a track is currently playing."))
@@ -849,8 +803,8 @@ class PlaybackCommandsMixin:
         Pauses playback of the current song.
         """
 
-        if player.is_playing:
-            player.pause()
+        svc = getattr(self, "playback_service", None) or PLAYBACK_SERVICE
+        if svc.pause(player):
             return Response(
                 _D("Paused music in `%(channel)s`", ssd_)
                 % {"channel": player.voice_client.channel},
@@ -867,17 +821,15 @@ class PlaybackCommandsMixin:
         Resume a paused player.
         """
 
-        if player.is_paused:
-            player.resume()
+        svc = getattr(self, "playback_service", None) or PLAYBACK_SERVICE
+        state = svc.resume(player)
+        if state == "resumed":
             return Response(
                 _D("Resumed music in `%(channel)s`", ssd_)
                 % {"channel": player.voice_client.channel.name},
             )
-
-        if player.is_stopped and player.playlist:
-            player.play()
+        if state == "started_queue":
             return Response(_D("Resumed music queue", ssd_))
-
         return ErrorResponse(_D("Player is not paused.", ssd_))
 
 
@@ -1098,81 +1050,11 @@ class PlaybackCommandsMixin:
                 % {"volume": int(player.volume * 100)},
             )
 
-        relative = False
-        if new_volume[0] in "+-":
-            relative = True
-
-        try:
-            int_volume = int(new_volume)
-
-        except ValueError as e:
-            raise exceptions.CommandError(
-                "`%(new_volume)s` is not a valid number",
-                fmt_args={"new_volume": new_volume},
-            ) from e
-
-        vol_change = 0
-        if relative:
-            vol_change = int_volume
-            int_volume += int(player.volume * 100)
-
-        old_volume = int(player.volume * 100)
-
-        if 0 < int_volume <= 100:
-            player.volume = int_volume / 100.0
-
-            previous = getattr(player, "_pending_seek", None)
-            entry = player.current_entry or (previous["entry"] if previous else None)
-            previous = previous if previous and previous["entry"] is entry else None
-            if (
-                (self.config.use_opus_audio or self.config.use_opus_probe)
-                and entry
-                and (player.is_playing or player.is_paused or previous)
-            ):
-                # FFmpeg filters are fixed for one source. Rebuild it at the
-                # current position and retain pause state, even with probing.
-                seekable = isinstance(entry, (URLPlaylistEntry, LocalFilePlaylistEntry))
-                position = (previous["position"] if previous else player.progress) if seekable else 0.0
-                paused = previous["paused"] if previous else player.is_paused
-                if previous:
-                    player.playlist.entries = type(player.playlist.entries)(
-                        item for item in player.playlist.entries if item is not entry)
-                if seekable:
-                    entry.set_start_time(position)
-                player._pending_seek = {
-                    "entry": entry, "position": position,
-                    "paused": paused,
-                }
-                player.playlist.insert_entry_at_index(0, entry)
-
-                # handle history playlist updates.
-                if ssd_ and (
-                    self.config.enable_queue_history_global
-                    or self.config.enable_queue_history_guilds
-                ):
-                    ssd_.current_playing_url = ""
-
-                player.skip(_seek=True)
-
-            return Response(
-                _D("Updated volume from **%(old)d** to **%(new)d**", ssd_)
-                % {"old": old_volume, "new": int_volume},
-            )
-
-        if relative:
-            raise exceptions.CommandError(
-                "Unreasonable volume change provided: %(old_volume)s%(adjustment)s is %(new_volume)s.\n"
-                "Volume can only be set from 1 to 100.",
-                fmt_args={
-                    "old_volume": old_volume,
-                    "new_volume": old_volume + vol_change,
-                    "adjustment": f"{vol_change:+}",
-                },
-            )
-
-        raise exceptions.CommandError(
-            "Unreasonable volume provided: %(volume)s. Provide a value between 1 and 100.",
-            fmt_args={"volume": new_volume},
+        svc = getattr(self, "playback_service", None) or PLAYBACK_SERVICE
+        change = svc.set_volume(player, new_volume, config=self.config, ssd=ssd_)
+        return Response(
+            _D("Updated volume from **%(old)d** to **%(new)d**", ssd_)
+            % {"old": change.old_percent, "new": change.new_percent},
         )
 
 
