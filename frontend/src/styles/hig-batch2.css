@@ -1,0 +1,204 @@
+/* HIG Batch 2: Mobile floating dock & bottom-nav balance (M1),
+   wide-screen 1440p/4K 2-column density (W3),
+   and progress scrubber, cover framing & micro-interaction craft (C2). */
+
+/* M1: Mobile portrait floating dock clearance, full-width progress row,
+   and crisp mini-player typography without overlapping bottom navigation. */
+@media (max-width: 760px) {
+  .sidebar .page-tabs {
+    bottom: max(12px, var(--safe-bottom));
+    height: 56px;
+  }
+
+  .playback-bar {
+    bottom: calc(max(12px, var(--safe-bottom)) + 68px);
+    height: auto;
+    min-height: 106px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto auto;
+    gap: 4px 8px;
+    padding: 10px 14px;
+  }
+
+  .playback-bar .mini-art {
+    width: 42px;
+    height: 42px;
+    border-radius: 8px;
+  }
+
+  .playback-bar #bar-title {
+    min-height: 22px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  /* Reclaim legacy 52px right gap left over from removed repeat <select>. */
+  .playback-bar .progress-row {
+    margin-right: 0;
+    gap: 6px;
+  }
+
+  .lyrics-panel {
+    bottom: calc(max(12px, var(--safe-bottom)) + var(--dock-player-height, 112px) + 80px);
+  }
+
+  main {
+    padding-bottom: calc(var(--dock-player-height, 112px) + max(12px, var(--safe-bottom)) + 88px);
+  }
+}
+
+/* W3: Wide-screen desktop (1440p / 4K) asymmetric 2-column proportion
+   so Next Track stays compact while Queue gets generous horizontal space. */
+@media (min-width: 1440px) {
+  .page-heading {
+    grid-template-columns: minmax(160px, 1fr) minmax(300px, 640px) minmax(160px, 1fr);
+    gap: 24px;
+  }
+
+  #play-view {
+    grid-template-columns: minmax(340px, 0.72fr) minmax(0, 1.28fr);
+    gap: 22px;
+  }
+
+  #play-view > .listening-stage {
+    gap: 36px;
+    padding: 34px 36px;
+  }
+
+  .next-track-row > img,
+  .next-track-fallback {
+    width: 112px;
+    height: 112px;
+    border-radius: 14px;
+  }
+
+  #play-view > .queue #queue > li {
+    gap: 12px;
+    padding: 8px 10px;
+  }
+}
+
+/* C2: Progress & volume scrubber fill, tactile thumb, cover hairline framing,
+   tabular timecodes, and restrained hover/active micro-feedback. */
+#elapsed,
+#duration,
+#volume-label {
+  font-variant-numeric: tabular-nums;
+}
+
+#playback-bar input[type="range"] {
+  --range-track-bg: color-mix(in srgb, var(--text) 16%, transparent);
+  height: 28px;
+  margin: 0;
+}
+
+#playback-bar input[type="range"]::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(
+    to right,
+    var(--green) 0%,
+    var(--green) var(--range-pct, 0%),
+    var(--range-track-bg) var(--range-pct, 0%),
+    var(--range-track-bg) 100%
+  );
+}
+
+#playback-bar input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--opaque);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+#playback-bar input[type="range"]::-moz-range-track {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--range-track-bg);
+}
+
+#playback-bar input[type="range"]::-moz-range-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+#playback-bar input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--opaque);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+@media (pointer: coarse) {
+  #playback-bar input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 18px;
+    margin-top: -6px;
+  }
+
+  #playback-bar input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+  }
+}
+
+.stage-art,
+.mini-art,
+.next-track-row > img,
+#play-view > .queue #queue .queue-art {
+  outline: 1px solid color-mix(in srgb, var(--text) 10%, transparent);
+  outline-offset: -1px;
+}
+
+.stage-art {
+  box-shadow: 0 16px 32px -12px rgba(0, 0, 0, 0.42);
+}
+
+.next-track-row > img {
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.36);
+}
+
+#bar-title {
+  padding-inline: 6px;
+  margin-inline: -6px;
+  transition: background-color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  #bar-title:hover:enabled,
+  #favorite:hover:enabled,
+  #lyrics-toggle:hover:enabled {
+    background: var(--raised);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  #playback-bar input[type="range"]:hover::-webkit-slider-thumb,
+  #playback-bar input[type="range"]:focus-visible::-webkit-slider-thumb {
+    transform: scale(1.18);
+  }
+
+  #playback-bar input[type="range"]:hover::-moz-range-thumb,
+  #playback-bar input[type="range"]:focus-visible::-moz-range-thumb {
+    transform: scale(1.18);
+  }
+
+  #playback-bar .transport #toggle:hover:enabled {
+    transform: scale(1.04);
+  }
+
+  #playback-bar .transport #toggle:active:enabled {
+    transform: scale(0.96);
+  }
+}

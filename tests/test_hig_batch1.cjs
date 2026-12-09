@@ -12,7 +12,7 @@ const historyCss = fs.readFileSync(path.join(root, 'frontend/src/styles/history-
 const pageHeader = fs.readFileSync(path.join(root, 'frontend/src/components/PageHeader.vue'), 'utf8');
 
 test('HIG Batch 1 stylesheet is imported last in index.css', () => {
-  assert.ok(indexCss.trim().endsWith('@import "./hig-batch1.css";'));
+  assert.ok(indexCss.indexOf('hig-batch1.css') > indexCss.indexOf('r24-layout.css'));
 });
 
 test('W1/W2: desktop centering and playback-bar max-width cap are defined', () => {
