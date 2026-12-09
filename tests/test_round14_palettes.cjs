@@ -4,7 +4,7 @@ const root=path.resolve(__dirname,'..'),read=p=>fs.readFileSync(path.join(root,p
 test('new palettes use requested tokens and preserve all old variants',()=>{
  const theme=read('frontend/src/composables/useTheme.ts'),css=read('frontend/src/styles/palettes.css');
  for(const p of ['mint','amber','ocean','rose','noir','iris']) assert.ok(theme.includes("'"+p+"'"));
- for(const token of ['#0F0F10','#1A1A1D','#26262B','#E53935','#C62828','#C9A46B','#F8F9FC','#6366F1','#4F46E5','#8B5CF6','#E4E7F0'])assert.ok(css.includes(token),token);
+ for(const token of ['#0F0F10','#1A1A1D','#26262B','#D32F2F','#B71C1C','#C9A46B','#F8F9FC','#4F46E5','#4338CA','#8B5CF6','#E4E7F0'])assert.ok(css.includes(token),token);
  assert.match(theme,/palette\.value === 'noir' \? 'dark'/);
  assert.match(theme,/palette\.value === 'iris' \? 'light'/);
 });

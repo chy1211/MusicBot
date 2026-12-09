@@ -1,0 +1,93 @@
+/* HIG Batch 1: Windows desktop centering & playback-bar cap (W1, W2),
+   minimum typography floor (A1), footer contrast (A2), 44px touch targets (A3),
+   and removing redundant double-glass inside desktop/iPad sidebar (C1). */
+
+/* A2: Remove hardcoded low-contrast #777 footer color. */
+footer {
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+
+/* A1: Raise sub-12px timecodes and estimates to >= 12px (0.75rem). */
+.progress-row,
+.progress-row span,
+.volume-row output,
+#queue .song small.queue-estimate,
+.queue .song small.queue-estimate {
+  font-size: 0.75rem;
+}
+
+/* C1: Avoid double backdrop-filter glass inside the already-glassy desktop/iPad sidebar. */
+@media (min-width: 761px) {
+  .sidebar .page-tabs.mobile-glass {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+/* W1 & W2: Center main content in the area to the right of the sidebar and cap
+   playback-bar width so 1080p / 1440p / 4K maximized Windows viewports stay balanced. */
+@media (min-width: 1101px) {
+  main {
+    --sidebar-gutter: 256px;
+    --main-cap: min(calc(100% - var(--sidebar-gutter) - 24px), 1760px);
+    width: var(--main-cap);
+    max-width: 1760px;
+    margin-left: calc(
+      var(--sidebar-gutter) +
+      max(0px, (100% - var(--sidebar-gutter) - var(--main-cap)) / 2)
+    );
+    margin-right: auto;
+  }
+
+  .playback-bar {
+    left: max(16px, var(--safe-left, 0px));
+    right: max(16px, var(--safe-right, 0px));
+    max-width: 1680px;
+    margin-inline: auto;
+  }
+}
+
+/* A1 & A3: Touch / iPad / Mobile readability (>= 12px) and 44x44px hit targets. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .sidebar .brand,
+  .header-search-form button,
+  #play-view > .queue #queue .actions > .drag-handle,
+  #play-view > .queue #queue .actions > .queue-remove,
+  .mobile-landscape .landscape-top button {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  #queue .song p a,
+  #history-list .history-info p a,
+  .popular-row .history-info p a {
+    display: inline-block;
+    padding-block: 13px;
+    margin-block: -13px;
+  }
+
+  #connection.badge,
+  .listening-stage .eyebrow,
+  .track-info .eyebrow,
+  .eyebrow,
+  #bar-status,
+  .stage-audience #listeners-status,
+  #queue-total,
+  #queue .song small,
+  #queue .song small span,
+  .stage-copy .requester,
+  .stage-copy .requester span,
+  .next-track-card .requester,
+  .next-track-card .requester span,
+  #lyrics-close,
+  #lyrics-timing-toggle,
+  #playback-bar #lyrics-toggle.player-control,
+  .stage-audience .listeners-list span,
+  .mobile-landscape .landscape-top button,
+  .mobile-landscape .landscape-top span {
+    font-size: 0.75rem;
+  }
+}

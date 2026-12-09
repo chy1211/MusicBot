@@ -1,7 +1,8 @@
 /* R21: icon-only visual, original click handlers and accessible text are unchanged.
-   44px touch targets; title remains in the accessibility tree. */
+   44px touch targets; aria-label and text remain in the accessibility tree using overflow+text-indent. */
 #play-view #history-list .history-actions > button {
   box-sizing: border-box;
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -11,15 +12,18 @@
   height: 44px;
   min-height: 44px;
   padding: 0;
-  font-size: 0;
-  line-height: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-indent: 200%;
 }
 #play-view #history-list .history-actions > button::before {
   content: '';
+  position: absolute;
+  inset: 0;
+  margin: auto;
   display: block;
   width: 20px;
   height: 20px;
-  flex: 0 0 20px;
   background-color: currentColor;
   -webkit-mask: url('/icons/history-add.svg') center / contain no-repeat;
   mask: url('/icons/history-add.svg') center / contain no-repeat;
