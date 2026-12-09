@@ -1,0 +1,125 @@
+/* HIG Batch 3: Login screen polish & semantic error contrast (L1),
+   keyboard shortcut dialog & focus ring craft (K1),
+   and complete high-contrast / reduced-transparency coverage (P1). */
+
+/* L1: Login screen safe-area centering, elevation, and semantic error contrast. */
+.login-screen {
+  min-height: 100dvh;
+  padding: calc(var(--safe-top) + 24px) max(20px, var(--safe-right))
+    calc(var(--safe-bottom) + 24px) max(20px, var(--safe-left));
+}
+
+.login-card {
+  padding: 44px 36px;
+  border-radius: 26px;
+  box-shadow: 0 24px 64px -20px rgba(0, 0, 0, 0.32);
+}
+
+.login-card p.error,
+.login-card .error {
+  color: var(--error);
+  font-weight: 500;
+}
+
+.login-button {
+  min-width: 220px;
+  transition: transform 150ms ease, filter 150ms ease, opacity 150ms ease;
+}
+
+.login-button[aria-disabled="true"] {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+@media (max-width: 760px) {
+  .login-card {
+    padding: 36px 24px;
+  }
+
+  .login-button {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+/* K1: Shortcuts dialog typography, keycap clarity, and high-visibility focus rings. */
+#shortcuts-dialog {
+  width: min(500px, calc(100vw - 32px));
+  border-radius: 24px;
+  padding: 24px;
+}
+
+#shortcuts-dialog .shortcut-list {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 10px 16px;
+  align-items: center;
+  margin: 16px 0;
+}
+
+#shortcuts-dialog .shortcut-list dt {
+  margin: 0;
+}
+
+#shortcuts-dialog .shortcut-list dd {
+  margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+}
+
+#shortcuts-dialog kbd {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 30px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: var(--raised);
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.primary:focus-visible,
+.login-button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .login-button:hover:not([aria-disabled="true"]) {
+    transform: translateY(-1px);
+  }
+
+  .login-button:active:not([aria-disabled="true"]) {
+    transform: translateY(0) scale(0.98);
+  }
+}
+
+/* P1: Complete high-contrast & reduced-transparency coverage on login, search & dialogs. */
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .login-card,
+  .header-search-form,
+  .header-search-popover,
+  dialog {
+    background: var(--opaque);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .login-card,
+  .header-search-form,
+  .header-search-popover,
+  dialog {
+    border: 2px solid var(--text);
+  }
+
+  #shortcuts-dialog kbd {
+    border-color: var(--text);
+  }
+}

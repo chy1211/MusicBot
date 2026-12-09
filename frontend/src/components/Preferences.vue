@@ -4,7 +4,7 @@ import {locale,setLocale,t} from '../composables/useLocale'
 import {useTheme} from '../composables/useTheme'
 const {mode,toggle,palette,palettes,setPalette}=useTheme()
 const paletteLabels={mint:'palette.mint',amber:'palette.amber',ocean:'palette.ocean',rose:'palette.rose',noir:'palette.noir',iris:'palette.iris'}
-const paletteColors={mint:'#8fd6c4',amber:'#ffa31a',ocean:'#7aa7ff',rose:'#f29bb8',noir:'#E53935',iris:'#6366F1'}
+const paletteColors={mint:'#8fd6c4',amber:'#ffa31a',ocean:'#7aa7ff',rose:'#f29bb8',noir:'#D32F2F',iris:'#4F46E5'}
 const paletteToggle=ref<HTMLButtonElement|null>(null)
 const palettePanel=ref<HTMLElement|null>(null)
 const paletteOpen=ref(false)
