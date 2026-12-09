@@ -297,7 +297,8 @@ button:active:not(:disabled),
 
   /* Keep .sidebar in normal flow with no transform/opacity so child .page-tabs stays fixed at bottom */
   .sidebar {
-    position: static;
+    position: relative;
+    z-index: 30;
     transform: none !important;
     opacity: 1 !important;
     padding: 6px 12px;
