@@ -14,16 +14,25 @@
     bottom: calc(max(12px, var(--safe-bottom)) + 68px);
     height: auto;
     min-height: 106px;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: 42px minmax(0, 1fr) 44px 50px 44px;
     grid-template-rows: auto auto;
-    gap: 4px 8px;
-    padding: 10px 14px;
+    row-gap: 4px;
+    column-gap: 6px;
+    padding: 10px 12px;
   }
 
   .playback-bar .mini-art {
     width: 42px;
     height: 42px;
     border-radius: 8px;
+  }
+
+  .playback-bar #favorite {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    min-height: 44px;
+    padding: 0;
   }
 
   .playback-bar #bar-title {
@@ -169,10 +178,12 @@
   box-shadow: 0 10px 22px -10px rgba(0, 0, 0, 0.36);
 }
 
-#bar-title {
-  padding-inline: 6px;
-  margin-inline: -6px;
-  transition: background-color 150ms ease;
+@media (hover: hover) and (pointer: fine) {
+  #bar-title {
+    padding-inline: 6px;
+    margin-inline: -6px;
+    transition: background-color 150ms ease;
+  }
 }
 
 @media (hover: hover) and (pointer: fine) {

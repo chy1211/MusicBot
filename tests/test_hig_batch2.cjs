@@ -39,3 +39,9 @@ test("C2: PlaybackBar binds reactive --range-pct and hig-batch2 styles scrubber,
   assert.match(css, /::-moz-range-progress/);
   assert.match(css, /prefers-reduced-motion:\s*no-preference/);
 });
+
+test("M1 regression: mobile playback-bar preserves 5-column grid so text never overlaps mini-art", () => {
+  const css = read("frontend/src/styles/hig-batch2.css");
+  assert.match(css, /grid-template-columns:\s*42px\s+minmax\(0,\s*1fr\)\s+44px\s+50px\s+44px/);
+  assert.doesNotMatch(css, /\.playback-bar\s*\{[\s\S]*grid-template-columns:\s*minmax\(0,\s*1fr\)\s+auto/);
+});
