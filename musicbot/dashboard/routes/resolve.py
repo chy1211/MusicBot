@@ -243,6 +243,12 @@ class DashboardResolveRoutes:
         # Bounded memory even when many queries are made within the TTL.
         while len(self.previews) > 100:
             self.previews.pop(next(iter(self.previews)))
+        # Same expiry/cap as the library import route; playlist resolves would
+        # otherwise accumulate up to 200 tracks per preview for the process lifetime.
+        self.import_previews = {key: value for key, value in self.import_previews.items()
+                                if value["expires"] > now}
+        while len(self.import_previews) > 100:
+            self.import_previews.pop(next(iter(self.import_previews)))
         from musicbot.dashboard.media.preview import prune_extractions
         prune_extractions(self.previews, now)
         return results
