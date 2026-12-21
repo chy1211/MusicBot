@@ -405,6 +405,25 @@ class URLPlaylistEntry(BasePlaylistEntry):
         """Get the expected filename from info if available or None"""
         return self.info.get("__expected_filename", None)
 
+    def _serializable_info(self) -> Dict[str, Any]:
+        """Return info dict for queue.json, stripping expired/unneeded formats."""
+        data = dict(self.info.data)
+        extracted_at = float(data.get("__extracted_at", 0) or 0)
+        expired = (time.time() - extracted_at) > self.REUSE_EXTRACTION_MAX_AGE
+        if self.is_downloaded or expired:
+            data.pop("formats", None)
+            entries = data.get("entries")
+            if isinstance(entries, list) and any(
+                isinstance(item, dict) and "formats" in item for item in entries
+            ):
+                data["entries"] = [
+                    {k: v for k, v in item.items() if k != "formats"}
+                    if isinstance(item, dict)
+                    else item
+                    for item in entries
+                ]
+        return data
+
     def __json__(self) -> Dict[str, Any]:
         """
         Handles representing this object as JSON.
@@ -413,7 +432,7 @@ class URLPlaylistEntry(BasePlaylistEntry):
         return self._enclose_json(
             {
                 "version": URLPlaylistEntry.SERIAL_VERSION,
-                "info": self.info.data,
+                "info": self._serializable_info(),
                 "downloaded": self.is_downloaded,
                 "filename": self.filename,
                 "author_id": self.author.id if self.author else None,
