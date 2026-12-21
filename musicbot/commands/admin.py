@@ -144,12 +144,12 @@ class AdminCommandsMixin:
             )
 
         for user in user_mentions.copy():
-            if option in ["+", "add"] and self.config.user_blocklist.is_blocked(user):
-                if user.id == self.config.owner_id:
-                    raise exceptions.CommandError(
-                        "The owner cannot be added to the block list."
-                    )
+            if option in ["+", "add"] and user.id == self.config.owner_id:
+                raise exceptions.CommandError(
+                    "The owner cannot be added to the block list."
+                )
 
+            if option in ["+", "add"] and self.config.user_blocklist.is_blocked(user):
                 log.info(
                     "Not adding user to block list, already blocked:  %(id)s/%(name)s",
                     {"id": user.id, "name": user.name},
