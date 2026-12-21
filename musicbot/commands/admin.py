@@ -87,6 +87,7 @@ log = logging.getLogger(__name__)
 
 
 class AdminCommandsMixin:
+    @owner_only
     @command_helper(
         # fmt: off
         usage=[
@@ -223,6 +224,7 @@ class AdminCommandsMixin:
         )
 
 
+    @owner_only
     @command_helper(
         usage=["{cmd} <add | remove> [SUBJECT]\n"],
         desc=_Dd(
@@ -1676,6 +1678,7 @@ class AdminCommandsMixin:
         )
 
 
+    @owner_only
     @command_helper(
         # fmt: off
         usage=[
@@ -1773,6 +1776,7 @@ class AdminCommandsMixin:
         return None
 
 
+    @owner_only
     @command_helper(
         desc=_Dd("Disconnect from all voice channels and close the MusicBot process.")
     )
