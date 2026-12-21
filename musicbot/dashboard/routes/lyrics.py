@@ -93,19 +93,26 @@ class DashboardLyricsRoutes:
             raise APIError(409, _web_text('m0379'))
         if query and key and value.get("status") in ("synced", "plain", "instrumental"):
             # Save the validated user choice after the session and track are rechecked.
-            async with self.lyrics_offset_locks[(guild.id, key)]:
-                if self.discord_auth:
-                    self.authenticate(request)
-                self.guild_owner(request)
-                if not await self.lyrics_store.enabled(guild):
-                    raise APIError(403, _web_text('m0376'))
-                if token != self.track_token(self.facade.get_player_in(guild)):
-                    raise APIError(409, _web_text('m0379'))
-                previous = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
-                if (not previous or previous.get("lrclib_record_id") != value.get("lrclib_record_id")
-                        or previous.get("metadata_fingerprint") != value.get("metadata_fingerprint")):
-                    await self.lyrics_store.set_manual(guild, key, None)
-                await self.lyrics_store.set_selected(guild, key, value)
+            lock_key = (guild.id, key)
+            lock = self.lyrics_offset_locks[lock_key]
+            try:
+                async with lock:
+                    if self.discord_auth:
+                        self.authenticate(request)
+                    self.guild_owner(request)
+                    if not await self.lyrics_store.enabled(guild):
+                        raise APIError(403, _web_text('m0376'))
+                    if token != self.track_token(self.facade.get_player_in(guild)):
+                        raise APIError(409, _web_text('m0379'))
+                    previous = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
+                    if (not previous or previous.get("lrclib_record_id") != value.get("lrclib_record_id")
+                            or previous.get("metadata_fingerprint") != value.get("metadata_fingerprint")):
+                        await self.lyrics_store.set_manual(guild, key, None)
+                    await self.lyrics_store.set_selected(guild, key, value)
+            finally:
+                if (not lock.locked() and not getattr(lock, "_waiters", None)
+                        and self.lyrics_offset_locks.get(lock_key) is lock):
+                    self.lyrics_offset_locks.pop(lock_key, None)
             value = dict(value, manual_selection=True)
         offset = {}
         if key and value.get("status") == "synced":
@@ -156,35 +163,42 @@ class DashboardLyricsRoutes:
                 raise APIError(400, _web_text('m0382'))
             if data["track_token"] != self.track_token(player):
                 raise APIError(409, _web_text('m0383'))
-            async with self.lyrics_offset_locks[(guild.id, key)]:
-                if self.discord_auth: self.authenticate(request)
-                guild, member = self.guild_owner(request)
-                if not await self.lyrics_store.enabled(guild):
-                    raise APIError(403, _web_text('m0376'))
-                if data["track_token"] != self.track_token(self.facade.get_player_in(guild)):
-                    raise APIError(409, _web_text('m0383'))
-                value = None
-                if action == "set": value = data["offset"]
-                elif action == "adjust":
-                    delta = data["delta"]
-                    if type(delta) not in (int,float) or delta not in (-.5,.5):
-                        raise APIError(400, _web_text('m0384'))
-                    value = (await self.lyric_offset_value(guild,key))["offset"] + delta
-                elif action == "sync":
-                    lyrics = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
-                    lines = [line for line in lyrics.get("lines",[]) if str(line.get("text","")).strip()] if lyrics else []
-                    position = data["position"]
-                    if (not lines or type(position) not in (int,float) or not math.isfinite(position)
-                            or not 0 <= position <= (entry.duration or 0)):
-                        raise APIError(400, _web_text('m0385'))
-                    value = position - lines[0]["time"]
-                if action != "reset" and (type(value) not in (int,float) or not math.isfinite(value) or not -30 <= value <= 60):
-                    raise APIError(400, _web_text('m0386'))
-                recording = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
-                record_id = recording.get("lrclib_record_id") if recording else None
-                await self.lyrics_store.set_manual(guild,key,round(value,2) if value is not None else None,record_id)
-                self.record_activity(guild, getattr(member,"display_name",None) or member.name,
-                    "lyrics_offset","web",_web_text('m0387') + (_web_text('m0388') if value is None else _web_text('m0389', p0=format(value, '+.1f'))),_web_text('m0024'))
+            lock_key = (guild.id, key)
+            lock = self.lyrics_offset_locks[lock_key]
+            try:
+                async with lock:
+                    if self.discord_auth: self.authenticate(request)
+                    guild, member = self.guild_owner(request)
+                    if not await self.lyrics_store.enabled(guild):
+                        raise APIError(403, _web_text('m0376'))
+                    if data["track_token"] != self.track_token(self.facade.get_player_in(guild)):
+                        raise APIError(409, _web_text('m0383'))
+                    value = None
+                    if action == "set": value = data["offset"]
+                    elif action == "adjust":
+                        delta = data["delta"]
+                        if type(delta) not in (int,float) or delta not in (-.5,.5):
+                            raise APIError(400, _web_text('m0384'))
+                        value = (await self.lyric_offset_value(guild,key))["offset"] + delta
+                    elif action == "sync":
+                        lyrics = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
+                        lines = [line for line in lyrics.get("lines",[]) if str(line.get("text","")).strip()] if lyrics else []
+                        position = data["position"]
+                        if (not lines or type(position) not in (int,float) or not math.isfinite(position)
+                                or not 0 <= position <= (entry.duration or 0)):
+                            raise APIError(400, _web_text('m0385'))
+                        value = position - lines[0]["time"]
+                    if action != "reset" and (type(value) not in (int,float) or not math.isfinite(value) or not -30 <= value <= 60):
+                        raise APIError(400, _web_text('m0386'))
+                    recording = await self.lyrics_store.selected(guild, key) or await self.lyrics_store.get(key)
+                    record_id = recording.get("lrclib_record_id") if recording else None
+                    await self.lyrics_store.set_manual(guild,key,round(value,2) if value is not None else None,record_id)
+                    self.record_activity(guild, getattr(member,"display_name",None) or member.name,
+                        "lyrics_offset","web",_web_text('m0387') + (_web_text('m0388') if value is None else _web_text('m0389', p0=format(value, '+.1f'))),_web_text('m0024'))
+            finally:
+                if (not lock.locked() and not getattr(lock, "_waiters", None)
+                        and self.lyrics_offset_locks.get(lock_key) is lock):
+                    self.lyrics_offset_locks.pop(lock_key, None)
         if self.discord_auth: self.authenticate(request)
         self.guild_owner(request)
         value = await self.lyric_offset_value(guild,key)
