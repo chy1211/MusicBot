@@ -50,7 +50,9 @@ services:
     image: caddy:2-alpine
     profiles: ["caddy"]
     restart: unless-stopped
-    env_file: .env
+    # Only the public origin is needed; never hand bot/OAuth secrets to the proxy.
+    environment:
+      DASHBOARD_PUBLIC_URL: ${DASHBOARD_PUBLIC_URL:-}
     depends_on:
       musicbot:
         condition: service_started
