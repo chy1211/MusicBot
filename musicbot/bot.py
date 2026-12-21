@@ -3874,7 +3874,8 @@ class MusicBot(
 
         # check for user id or name in blacklist.
         if (
-            self.config.user_blocklist.is_blocked(message.author)
+            self.config.user_blocklist_enabled
+            and self.config.user_blocklist.is_blocked(message.author)
             and message.author.id != self.config.owner_id
         ):
             # TODO:  maybe add a config option to enable telling users they are blocked.

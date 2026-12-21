@@ -43,7 +43,11 @@ class DashboardIdentityHistory:
         if not self.discord_auth or member.id == self.facade.config.owner_id:
             return
         blocklist = getattr(self.facade.config, "user_blocklist", None)
-        if blocklist is not None and blocklist.is_blocked(member):
+        if (
+            getattr(self.facade.config, "user_blocklist_enabled", True)
+            and blocklist is not None
+            and blocklist.is_blocked(member)
+        ):
             raise APIError(403, _web_text('m0371'))
 
     async def guilds(self, request):

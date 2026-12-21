@@ -359,7 +359,10 @@ class SlashCommands(commands.Cog):
         user = interaction.user
         if user.id == self.bot.config.owner_id:
             return True
-        if self.bot.config.user_blocklist.is_blocked(user):
+        if (
+            self.bot.config.user_blocklist_enabled
+            and self.bot.config.user_blocklist.is_blocked(user)
+        ):
             log.warning(
                 "User in block list: %(id)s/%(name)s  tried slash command: %(command)s",
                 {
