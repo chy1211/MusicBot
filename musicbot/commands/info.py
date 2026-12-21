@@ -102,7 +102,7 @@ class InfoCommandsMixin:
         """
         Display help text for usage of MusicBot or specific commmands.
         """
-        commands = []
+        cmd_list = []
         is_all = False
         is_emoji = False
         alias_of = ""
@@ -135,7 +135,7 @@ class InfoCommandsMixin:
         if command:
             if command.lower() == "all":
                 is_all = True
-                commands = await self.gen_cmd_list(message, list_all_cmds=True)
+                cmd_list = await self.gen_cmd_list(message, list_all_cmds=True)
 
             else:
                 a_command = command
@@ -175,10 +175,10 @@ class InfoCommandsMixin:
                 raise exceptions.CommandError("No such command")
 
         elif message.author.id == self.config.owner_id:
-            commands = await self.gen_cmd_list(message, list_all_cmds=True)
+            cmd_list = await self.gen_cmd_list(message, list_all_cmds=True)
 
         else:
-            commands = await self.gen_cmd_list(message)
+            cmd_list = await self.gen_cmd_list(message)
 
         example_help_cmd = f"`{prefix}help [COMMAND]`"
         example_help_all = f"`{prefix}help all`"
@@ -204,7 +204,7 @@ class InfoCommandsMixin:
             "%(all_note)s",
             ssd_,
         ) % {
-            "command_list": ", ".join(commands),
+            "command_list": ", ".join(cmd_list),
             "prefix": prefix,
             "example_command": example_help_cmd,
             "all_note": all_note,

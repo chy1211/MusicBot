@@ -912,9 +912,13 @@ def setup_signal_handlers(
     if os.name == "nt":
         return
 
+    signal_tasks: set[asyncio.Task[Any]] = set()
+
     def handle_signal(sig: signal.Signals, loop: asyncio.AbstractEventLoop) -> None:
-        """Creates and asyncio task to handle the signal on the event loop."""
-        asyncio.create_task(callback(sig, loop), name=f"Signal_{sig.name}")
+        """Creates an asyncio task to handle the signal on the event loop."""
+        task = asyncio.create_task(callback(sig, loop), name=f"Signal_{sig.name}")
+        signal_tasks.add(task)
+        task.add_done_callback(signal_tasks.discard)
 
     # Linux/Unix signals we should clean up for.
     sigs = [signal.SIGTERM, signal.SIGINT, signal.SIGHUP]

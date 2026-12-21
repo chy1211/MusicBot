@@ -113,7 +113,6 @@ class SearchView(discord.ui.View):
         options = []
         for i, entry in enumerate(entries[:25]):
             title = entry["title"] or "未知標題"
-            url = entry["url"]
             duration = ""
             try:
                 from .utils import format_song_duration

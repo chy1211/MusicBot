@@ -5,7 +5,7 @@ from __future__ import annotations
 class DashboardResolveRoutes:
 
     async def resolve_options(self, guild, owner, query, action="play"):
-        from musicbot.dashboard.server import APIError, Spotify, _web_text, exceptions, get_compound_link_ids, normalize_query, public_url, urlsplit, video_id, youtube_playlist_subject
+        from musicbot.dashboard.server import APIError, Spotify, _web_text, exceptions, get_compound_link_ids, normalize_query, public_url, urlsplit, youtube_playlist_subject
         permissions = self.facade.permissions.for_user(owner)
         player = self.preview_player(guild)
         self.addition_checks(player, owner, permissions)

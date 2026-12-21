@@ -477,8 +477,6 @@ class Dashboard(
             response = web.json_response({"error": str(exc), **exc.details}, status=exc.status)
         except exceptions.MusicbotException as exc:
             try:
-                guild_id = request.match_info.get("guild_id", "")
-                ssd = self.bot.server_data.get(int(guild_id)) if guild_id.isdigit() else None
                 message = denial_text(exc.message % exc.fmt_args)
                 response = web.json_response(
                     {"error": _web_text('m0363') + message},

@@ -318,7 +318,6 @@ class DashboardMutationRoutes:
                 from musicbot.dashboard.media.preview import log
                 log.info("Dashboard add re-extracting preview: not-single-track")
                 summary = await self.play_selection(request, data, preview, guild, owner)
-                reasons = list(dict.fromkeys(item["reason"] for item in summary["results"] if item["reason"]))
                 response = Response(_D("Added %(added)s tracks; skipped %(skipped)s.", ssd) %
                                     {"added":summary["added"],"skipped":summary["skipped"]})
             elif action in ("play", "playnext"):
