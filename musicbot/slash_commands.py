@@ -348,6 +348,34 @@ class SlashCommands(commands.Cog):
     def __init__(self, bot: MusicBot) -> None:
         self.bot = bot
 
+    async def interaction_check(
+        self, interaction: discord.Interaction
+    ) -> bool:
+        """
+        Cog-wide gate for every slash command and subcommand.
+        on_message drops commands from users in the user block list (except the
+        owner) before any handler runs; slash commands must not bypass that.
+        """
+        user = interaction.user
+        if user.id == self.bot.config.owner_id:
+            return True
+        if self.bot.config.user_blocklist.is_blocked(user):
+            log.warning(
+                "User in block list: %(id)s/%(name)s  tried slash command: %(command)s",
+                {
+                    "id": user.id,
+                    "name": user,
+                    "command": interaction.command.qualified_name
+                    if interaction.command else "?",
+                },
+            )
+            if not interaction.response.is_done():
+                await interaction.response.send_message(
+                    "你目前無法使用這個機器人。", ephemeral=True
+                )
+            return False
+        return True
+
     async def cog_app_command_error(
         self, interaction: discord.Interaction, error: app_commands.AppCommandError
     ) -> None:
@@ -358,6 +386,9 @@ class SlashCommands(commands.Cog):
         would just be logged and swallowed here, leaving the bot running.
         Mirror on_error's signal handling (see MusicBot.on_error in bot.py).
         """
+        if isinstance(error, app_commands.CheckFailure):
+            # Rejected by interaction_check above; the user was already told.
+            return
         original = getattr(error, "original", error)
         if isinstance(original, (exceptions.RestartSignal, exceptions.TerminateSignal)):
             self.bot.exit_signal = original
