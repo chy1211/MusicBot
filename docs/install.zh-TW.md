@@ -129,6 +129,8 @@ YTDLP_AUTO_UPDATE=true 時，pip 會把新版裝進可寫的 data/runtime-packag
 且只在該次執行載入；需要網路，也可能遇到上游新版問題。更新失敗會使用映像內
 套件。改回 false 並重建容器就只用映像版本。
 
+選用的 LLM 歌詞曲名抽取功能（`MUSICBOT_LYRICS_LLM_URL`／`MUSICBOT_LYRICS_LLM_MODEL`）會將每首曲目的標題與歌手／頻道名稱傳送至設定的 OpenAI 相容端點。公開端點必須使用 `https://`，僅本機 loopback 與內網私有位址允許使用 `http://`。
+
 維護者首次啟用：開啟 Docker GitHub Actions，第一次建置推送成功後，到 GitHub
 package 設定把 musicbot 改成 public，使用者才能免登入下載。僅使用 GITHUB_TOKEN
 的 packages:write 權限，不需新增 secret。

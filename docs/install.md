@@ -162,6 +162,8 @@ With YTDLP_AUTO_UPDATE=true, pip installs upgraded packages under
 can introduce upstream regressions; a failed update uses the image's packages.
 Set it false and recreate the container to use only bundled packages again.
 
+Optional LLM lyrics metadata extraction (`MUSICBOT_LYRICS_LLM_URL` / `MUSICBOT_LYRICS_LLM_MODEL`) sends each track's title and artist/channel name to the configured OpenAI-compatible endpoint. Public endpoints must use `https://`; plain `http://` is only permitted for loopback or private/local network addresses.
+
 For maintainers: first publishing requires the Docker GitHub workflow to be
 enabled. After its first successful run, open the GitHub package settings and
 make the musicbot package **public** so users can pull without registry login.

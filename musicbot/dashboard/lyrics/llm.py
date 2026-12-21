@@ -2,11 +2,13 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import json
 import os
 import re
 from collections import OrderedDict
 from pathlib import Path
+from urllib.parse import urlsplit
 import aiohttp
 
 DEFAULT_ENV_FILE = "/musicbot/config/lyrics_llm.env"
@@ -86,9 +88,34 @@ def _load_config() -> dict[str, object]:
     return {"url": url, "model": model, "api_key": api_key, "timeout": timeout}
 
 
+def _is_allowed_llm_url(url: str) -> bool:
+    if not url:
+        return False
+    try:
+        parts = urlsplit(url)
+        _ = parts.port
+    except ValueError:
+        return False
+    scheme = (parts.scheme or "").lower()
+    host = (parts.hostname or "").lower()
+    if not host:
+        return False
+    if scheme == "https":
+        return True
+    if scheme != "http":
+        return False
+    if host == "localhost" or host.endswith((".local", ".internal")):
+        return True
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        return False
+    return ip.is_loopback or ip.is_private
+
+
 def lyrics_llm_enabled() -> bool:
     cfg = _load_config()
-    return bool(cfg["url"] and cfg["model"])
+    return bool(_is_allowed_llm_url(str(cfg["url"])) and cfg["model"])
 
 
 def clear_llm_cache() -> None:
@@ -133,7 +160,7 @@ async def extract_metadata_with_llm(raw_title: str, raw_artist: str = "") -> dic
     cfg = _load_config()
     url = str(cfg["url"])
     model = str(cfg["model"])
-    if not url or not model:
+    if not _is_allowed_llm_url(url) or not model:
         return None
     api_key = str(cfg["api_key"])
     timeout = float(cfg["timeout"])
