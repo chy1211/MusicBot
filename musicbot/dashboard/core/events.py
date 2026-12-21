@@ -83,9 +83,12 @@ class DashboardEvents:
             "detail_parts":detail_parts,"result_code":result_code})
 
     def event_snapshot(self, guild, member):
-        return {"state": self.snapshot(guild, member),
-                "listeners": self.listener_snapshot(guild),
-                "activity": self.activity_snapshot(guild),
+        # snapshot() already built listeners/activity for this tick; reuse them
+        # instead of formatting up to 100 activity records twice per stream/second.
+        state = self.snapshot(guild, member)
+        return {"state": state,
+                "listeners": state["listeners"],
+                "activity": state["activity"],
                 "history": self.history_snapshot(guild)}
 
     async def events(self, request):
