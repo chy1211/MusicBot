@@ -58,6 +58,7 @@ class DashboardConfig:
     shared_secret: str = field(default="", repr=False)
 
     auth_mode: str = "owner"
+    allowed_hosts: tuple[str, ...] = ()
     public_url: str = ""
     discord_client_id: str = ""
     discord_client_secret: str = field(default="", repr=False)
@@ -98,6 +99,11 @@ class DashboardConfig:
                 or not 1024 <= response <= 64 * 1024 * 1024
                 or not response <= total <= 256 * 1024 * 1024):
             raise ValueError("Invalid dashboard extraction limits")
+        allowed_hosts = tuple(
+            item.strip().lower()
+            for item in parser.get("WebDashboard", "AllowedHosts", fallback="").split(",")
+            if item.strip()
+        )
         # Ignore Discord-only options in owner mode for backwards compatibility.
         options = {}
         if mode == "discord":
@@ -109,7 +115,8 @@ class DashboardConfig:
                 "session_hours": parser.getfloat("WebDashboard", "SessionHours", fallback=168),
             }
         return cls(True, host, port, parser.get(
-            "WebDashboard", "SharedSecret", fallback="").strip(), auth_mode=mode, default_language=language, time_zone=zone,
+            "WebDashboard", "SharedSecret", fallback="").strip(), auth_mode=mode,
+            allowed_hosts=allowed_hosts, default_language=language, time_zone=zone,
             resolve_timeout_seconds=timeout, resolve_max_response_bytes=response,
             resolve_max_total_bytes=total, **options)
 
@@ -423,6 +430,11 @@ class Dashboard(
                 origin = request.headers.get("Origin")
                 if origin and origin != self.public_origin:
                     raise APIError(403, _web_text('m0357'))
+            if not self.discord_auth and (api or logout):
+                host = (urlsplit("//" + request.host).hostname or "").lower()
+                allowed = {"localhost", "127.0.0.1", "::1", *self.config.allowed_hosts}
+                if host not in allowed:
+                    raise APIError(403, _web_text('m0356'))
             if api or logout:
                 if events:
                     if request.headers.get("Sec-Fetch-Site") not in (None, "same-origin"):
