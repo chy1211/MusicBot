@@ -1150,7 +1150,7 @@ class MusicBot(
         await self.update_now_playing_status()
         # manage the cache since we may have downloaded something.
         if isinstance(entry, URLPlaylistEntry):
-            self.filecache.handle_new_cache_entry(entry)
+            await self.filecache.handle_new_cache_entry_async(entry)
         player.skip_state.reset()
 
         await self.serialize_queue(player.voice_client.channel.guild)

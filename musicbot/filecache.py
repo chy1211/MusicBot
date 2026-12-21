@@ -285,6 +285,36 @@ class AudioFileCache:
                 # Only running time check if it is the only option enabled, cuts down on IO.
                 self.delete_old_audiocache()
 
+    async def handle_new_cache_entry_async(self, entry: "URLPlaylistEntry") -> None:
+        """
+        Async version of handle_new_cache_entry that runs directory cleanup
+        in a worker thread so it does not block the event loop.
+        """
+        import asyncio
+
+        if entry.url in self.bot.playlist_mgr.loaded_tracks:
+            if entry.cache_busted:
+                log.noise(  # type: ignore[attr-defined]
+                    "Audio cache file is from autoplaylist but marked as busted, ignoring it."
+                )
+            else:
+                self.add_autoplay_cachemap_entry(entry)
+
+        if self.config.save_videos:
+            should_clean = False
+            if self.config.storage_limit_bytes:
+                self.size_bytes = self.size_bytes + entry.downloaded_bytes
+                if self.size_bytes > self.config.storage_limit_bytes:
+                    log.debug(
+                        "Cache level requires cleanup. %s",
+                        format_size_from_bytes(self.size_bytes),
+                    )
+                    should_clean = True
+            elif self.config.storage_limit_days:
+                should_clean = True
+            if should_clean:
+                await asyncio.to_thread(self.delete_old_audiocache)
+
     def load_autoplay_cachemap(self) -> None:
         """
         Load cachemap json file if it exists and settings are enabled.
