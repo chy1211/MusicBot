@@ -83,13 +83,29 @@ class DashboardEvents:
             "detail_parts":detail_parts,"result_code":result_code})
 
     def event_snapshot(self, guild, member):
-        # snapshot() already built listeners/activity for this tick; reuse them
-        # instead of formatting up to 100 activity records twice per stream/second.
-        state = self.snapshot(guild, member)
+        # Share guild-wide listeners/activity/history across concurrent SSE
+        # viewers within the same tick, computing only viewer-specific fields.
+        cache = getattr(self, "_sse_tick_cache", None)
+        if cache is None:
+            cache = {}
+            self._sse_tick_cache = cache
+        now = time.monotonic()
+        tick_ttl = min(0.5, float(getattr(self, "EVENT_INTERVAL", 1.0)) * 0.5)
+        cached = cache.get(guild.id)
+        if cached is None or (now - cached[0]) >= tick_ttl:
+            shared = {
+                "listeners": self.listener_snapshot(guild),
+                "activity": self.activity_snapshot(guild),
+                "history": self.history_snapshot(guild),
+            }
+            cache[guild.id] = (now, shared)
+        else:
+            shared = cached[1]
+        state = self.snapshot(guild, member, _shared=shared)
         return {"state": state,
                 "listeners": state["listeners"],
                 "activity": state["activity"],
-                "history": self.history_snapshot(guild)}
+                "history": shared["history"]}
 
     async def events(self, request):
         from musicbot.dashboard.server import APIError

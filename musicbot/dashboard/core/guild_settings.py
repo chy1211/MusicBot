@@ -16,6 +16,7 @@ class GuildSettingsStore:
         self.root = Path(root)
         self.validator, self.default = validator, default
         self.lock = asyncio.Lock()
+        self._cache = {}
 
     def path(self, guild):
         gid = getattr(guild, "id", guild)
@@ -26,12 +27,24 @@ class GuildSettingsStore:
     def read(self, guild):
         # Small bounded reads also let direct atomic file edits take effect.
         try:
-            with self.path(guild).open("rb") as stream:
+            file_path = self.path(guild)
+            st = file_path.stat()
+            sig = (st.st_mtime_ns, st.st_size)
+            cached = self._cache.get(file_path)
+            if cached is not None and cached[0] == sig:
+                return dict(cached[1])
+            with file_path.open("rb") as stream:
                 raw = stream.read(4097)
             if len(raw) > 4096:
                 raise ValueError()
-            return self.validator(json.loads(raw))
+            value = self.validator(json.loads(raw))
+            self._cache[file_path] = (sig, value)
+            return dict(value)
         except FileNotFoundError:
+            try:
+                self._cache.pop(self.path(guild), None)
+            except ValueError:
+                pass
             return dict(self.default)
         except (ValueError, TypeError, OSError):
             log.warning("Guild settings unavailable; using defaults")
@@ -40,7 +53,9 @@ class GuildSettingsStore:
     async def put(self, guild, data):
         value = self.validator(data)
         async with self.lock:
-            await asyncio.to_thread(atomic_write, self.path(guild), value)
+            file_path = self.path(guild)
+            await asyncio.to_thread(atomic_write, file_path, value)
+            self._cache.pop(file_path, None)
         return value
 
 

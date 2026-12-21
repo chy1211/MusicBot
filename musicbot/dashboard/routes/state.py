@@ -18,6 +18,10 @@ class DashboardStateRoutes:
         result = dict.fromkeys(("pause", "resume", "skip", "seek"), False)
         if viewer is None or self.facade.get_player_in(guild) is None:
             return result
+        try:
+            self.channel_for(guild, viewer)
+        except APIError:
+            return result
         permissions = self.facade.permissions.for_user(viewer)
         for command in result:
             try:
@@ -26,18 +30,19 @@ class DashboardStateRoutes:
                     self.voice_permission(guild, viewer, permissions, command)
                 elif not viewer.voice or not viewer.voice.channel:
                     continue
-                self.channel_for(guild, viewer)
                 result[command] = True
             except APIError:
                 pass
         return result
 
-    def snapshot(self, guild, viewer=None):
+    def snapshot(self, guild, viewer=None, *, _shared=None):
         from musicbot.dashboard.server import track, revision
+        listeners = _shared["listeners"] if _shared is not None else self.listener_snapshot(guild)
+        activity = _shared["activity"] if _shared is not None else self.activity_snapshot(guild)
         community = {"lyrics_available": self.lyrics_store.allowed.get(guild.id, True),
                      "capabilities": self.control_capabilities(guild, viewer),
-                     "listeners": self.listener_snapshot(guild),
-                     "activity": self.activity_snapshot(guild)}
+                     "listeners": listeners,
+                     "activity": activity}
         player = self.facade.get_player_in(guild)
         if player is None:
             return {**community, "guild_id": str(guild.id),
