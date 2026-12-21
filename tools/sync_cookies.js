@@ -100,8 +100,14 @@ async function main() {
     ]);
 
     const cookies = results['Network.getAllCookies'].cookies || [];
+    // Exact registrable-domain match: substring matching would also export
+    // cookies of look-alike hosts such as youtube.com.example or notgoogle.com.
+    const onDomain = (domain, base) => {
+      const host = String(domain || '').toLowerCase().replace(/^\./, '');
+      return host === base || host.endsWith('.' + base);
+    };
     const relevant = cookies.filter(
-      (c) => c.domain.includes('youtube.com') || c.domain.includes('google.com')
+      (c) => onDomain(c.domain, 'youtube.com') || onDomain(c.domain, 'google.com')
     );
 
     const requiredNames = ['SID', 'SAPISID', 'LOGIN_INFO'];
