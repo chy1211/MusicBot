@@ -4,7 +4,6 @@ import argparse
 import configparser
 import os
 from pathlib import Path
-import secrets
 import shutil
 import sys
 from urllib.parse import urlsplit
@@ -90,7 +89,7 @@ def settings(root: Path, env, prepare=False):
             "WebDashboard":{"Enabled":"yes" if enabled else "no","Host":"0.0.0.0","Port":"8080",
                 "AuthMode":"discord","PublicURL":values.get("PublicURL",""),
                 "DiscordClientID":values.get("DiscordClientID",""),"DiscordClientSecret":values.get("DiscordClientSecret",""),
-                "SessionSecret":secrets.token_urlsafe(48),"DefaultLanguage":values["DefaultLanguage"],"TimeZone":values["TimeZone"]}})
+                "DefaultLanguage":values["DefaultLanguage"],"TimeZone":values["TimeZone"]}})
     for source_name,target_name in (("example_permissions.ini","permissions.ini"),("example_aliases.json","aliases.json")):
         target=config/target_name
         if not target.exists():
