@@ -375,7 +375,7 @@ class MusicBot(
                     e.message % e.fmt_args,
                 )
                 self.config.spotify_enabled = False
-                time.sleep(5)  # make sure they see the problem
+                await asyncio.sleep(5)  # make sure they see the problem
         else:
             log.warning(
                 "Your config does not have Spotify app credentials. Spotify support will not be available."
