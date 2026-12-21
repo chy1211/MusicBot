@@ -307,7 +307,7 @@ class AlignmentService:
         if jar is not None:
             for cookie in jar:
                 cookies.append({**{name:getattr(cookie,name) for name in cookie_fields},"rest":dict(cookie._rest)})
-        with tempfile.TemporaryDirectory(prefix="musicbot-webtest-lyrics-align-") as directory:
+        with tempfile.TemporaryDirectory(prefix="musicbot-lyrics-align-") as directory:
             payload=json.dumps({"params":params,"cookies":cookies,"details":details,
                 "cache_file":cache_file,"directory":directory}).encode()
             if len(payload)>1024*1024:return dict(UNCERTAIN)
