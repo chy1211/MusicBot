@@ -283,11 +283,22 @@ class PreviewReuseTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_preview_count_cap_and_eviction_release_payloads(self):
         # Exercise issuance, independent of HTTP per-minute admission.
-        for _ in range(110):
+        # Single user is capped at 10 previews.
+        for _ in range(15):
             results = await self.dashboard.run_resolution(self.bot.guild,
                 self.dashboard.resolve_options(self.bot.guild, self.bot.owner, URL),
                 owner=self.bot.owner)
             await self.dashboard.issue_previews(self.bot.guild, self.bot.owner, results, URL, "play")
+        self.assertEqual(len(self.dashboard.previews), 10)
+        # Across multiple users, global preview cache is capped at 100.
+        from types import SimpleNamespace
+        for uid in range(1000, 1012):
+            user = SimpleNamespace(id=uid)
+            for _ in range(10):
+                results = await self.dashboard.run_resolution(self.bot.guild,
+                    self.dashboard.resolve_options(self.bot.guild, self.bot.owner, URL),
+                    owner=self.bot.owner)
+                await self.dashboard.issue_previews(self.bot.guild, user, results, URL, "play")
         self.assertEqual(len(self.dashboard.previews), 100)
         self.assertEqual(sum("extraction" in p for p in self.dashboard.previews.values()),
                          MAX_SAVED_EXTRACTIONS)

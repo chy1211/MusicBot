@@ -3874,7 +3874,7 @@ class MusicBot(
 
         # check for user id or name in blacklist.
         if (
-            self.config.user_blocklist_enabled
+            getattr(self.config, "user_blocklist_enabled", True)
             and self.config.user_blocklist.is_blocked(message.author)
             and message.author.id != self.config.owner_id
         ):

@@ -359,7 +359,7 @@ class SlashCommands(commands.Cog):
         if user.id == self.bot.config.owner_id:
             return True
         if (
-            self.bot.config.user_blocklist_enabled
+            getattr(self.bot.config, "user_blocklist_enabled", True)
             and self.bot.config.user_blocklist.is_blocked(user)
         ):
             log.warning(

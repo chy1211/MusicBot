@@ -26,7 +26,7 @@ class ContainerConfigTests(unittest.TestCase):
         self.assertEqual(dashboard["WebDashboard"]["PublicURL"],FAKE["DASHBOARD_PUBLIC_URL"])
         self.assertEqual(dashboard["WebDashboard"]["DefaultLanguage"],"en")
         self.assertEqual(dashboard["WebDashboard"]["TimeZone"],"UTC")
-        self.assertGreaterEqual(len(dashboard["WebDashboard"]["SessionSecret"]),48)
+        self.assertNotIn("SessionSecret",dashboard["WebDashboard"])
         for key in ("DISCORD_BOT_TOKEN","DISCORD_CLIENT_SECRET"):self.assertNotIn(FAKE[key],out.getvalue())
         self.assertEqual((self.root/"config/options.ini").stat().st_mode & 0o777,0o600)
     def test_existing_files_are_never_overwritten_and_need_no_env(self):
