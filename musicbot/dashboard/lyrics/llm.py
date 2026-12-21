@@ -13,6 +13,8 @@ DEFAULT_ENV_FILE = "/musicbot/config/lyrics_llm.env"
 DEFAULT_MODEL = ""
 DEFAULT_TIMEOUT = 18.0
 CACHE_LIMIT = 256
+# A max_tokens=220 completion is a few KiB; never buffer an unbounded body.
+MAX_RESPONSE_BYTES = 256 * 1024
 
 _SYSTEM_PROMPT = (
     "You extract clean song metadata from YouTube or music titles for LRCLIB lyrics search. "
@@ -170,7 +172,12 @@ async def extract_metadata_with_llm(raw_title: str, raw_artist: str = "") -> dic
             async with session.post(url, json=payload, headers=headers) as resp:
                 if resp.status != 200:
                     return None
-                data = await resp.json(content_type=None)
+                body = bytearray()
+                async for chunk in resp.content.iter_chunked(65536):
+                    body.extend(chunk)
+                    if len(body) > MAX_RESPONSE_BYTES:
+                        return None
+                data = json.loads(bytes(body))
         choices = data.get("choices") if isinstance(data, dict) else None
         if isinstance(choices, list) and choices:
             msg = choices[0].get("message") if isinstance(choices[0], dict) else None
