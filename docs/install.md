@@ -158,9 +158,12 @@ Images must pass automatic dashboard startup, runtime and public audio-download 
 The weekly image workflow rebuilds with current yt-dlp and provider plugin
 packages. Startup auto-update is **off** for repeatability and fast starts.
 With YTDLP_AUTO_UPDATE=true, pip installs upgraded packages under
-`data/runtime-packages` and uses them only for that run. It needs internet and
-can introduce upstream regressions; a failed update uses the image's packages.
-Set it false and recreate the container to use only bundled packages again.
+`data/runtime-packages` and prepends that directory to `PYTHONPATH`, so
+downloaded packages persist across restarts and take precedence over bundled
+packages. Because unpinned PyPI installs carry upstream regression and
+supply-chain risks, keep it `false` unless needed. Set it `false` and remove
+`data/runtime-packages` (or recreate the container) to use only bundled packages
+again.
 
 Optional LLM lyrics metadata extraction (`MUSICBOT_LYRICS_LLM_URL` / `MUSICBOT_LYRICS_LLM_MODEL`) sends each track's title and artist/channel name to the configured OpenAI-compatible endpoint. Public endpoints must use `https://`; plain `http://` is only permitted for loopback or private/local network addresses.
 

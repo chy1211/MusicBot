@@ -125,9 +125,10 @@ config 與 data。要保留 Caddy 憑證就不要用 down -v。既有部署的 V
 MUSICBOT_IMAGE 改成本機映像名，再執行 docker compose build && docker compose up -d。
 
 映像每週重建以更新 yt-dlp 與外掛。預設不在啟動時更新，方便重現版本且較快啟動。
-YTDLP_AUTO_UPDATE=true 時，pip 會把新版裝進可寫的 data/runtime-packages，
-且只在該次執行載入；需要網路，也可能遇到上游新版問題。更新失敗會使用映像內
-套件。改回 false 並重建容器就只用映像版本。
+YTDLP_AUTO_UPDATE=true 時，pip 會把未釘版的最新套件裝進可寫的 `data/runtime-packages`
+並放在 `PYTHONPATH` 最前面，因此會跨重啟持久存在並優先於映像內建套件載入；這會帶來
+上游回歸與供應鏈風險，除非必要請維持預設 `false`。改回 `false` 並清除
+`data/runtime-packages`（或重建容器）即可恢復僅使用映像內建版本。
 
 選用的 LLM 歌詞曲名抽取功能（`MUSICBOT_LYRICS_LLM_URL`／`MUSICBOT_LYRICS_LLM_MODEL`）會將每首曲目的標題與歌手／頻道名稱傳送至設定的 OpenAI 相容端點。公開端點必須使用 `https://`，僅本機 loopback 與內網私有位址允許使用 `http://`。
 
