@@ -2434,13 +2434,17 @@ class SlashCommands(commands.Cog):
         default_permissions=discord.Permissions(administrator=True),
     )
 
-    async def _restart(self, interaction: discord.Interaction, opt: str) -> None:
+    async def _restart(
+        self, interaction: discord.Interaction, opt: str, notice: str
+    ) -> None:
         if not await self._owner_check(interaction):
             return
         guild = interaction.guild
         if not guild:
             await interaction.followup.send("這個指令只能在伺服器中使用。", ephemeral=True)
             return
+        # Announce only once the caller is known to be allowed to restart.
+        await interaction.followup.send(notice, ephemeral=True)
         _player = self.bot.get_player_in(guild)
         try:
             await self.bot.cmd_restart(
@@ -2457,32 +2461,27 @@ class SlashCommands(commands.Cog):
     @restart.command(name="soft", description="重新載入機器人，不做完整的程序重啟。")
     async def slash_restart_soft(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        await interaction.followup.send("♻️ 重啟中（軟重啟）…", ephemeral=True)
-        await self._restart(interaction, "soft")
+        await self._restart(interaction, "soft", "♻️ 重啟中（軟重啟）…")
 
     @restart.command(name="full", description="完整重啟機器人程序。")
     async def slash_restart_full(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        await interaction.followup.send("♻️ 重啟中（完整重啟）…", ephemeral=True)
-        await self._restart(interaction, "full")
+        await self._restart(interaction, "full", "♻️ 重啟中（完整重啟）…")
 
     @restart.command(name="uppip", description="更新 pip 套件後完整重啟。")
     async def slash_restart_uppip(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        await interaction.followup.send("📦 正在更新 pip 並重啟…", ephemeral=True)
-        await self._restart(interaction, "uppip")
+        await self._restart(interaction, "uppip", "📦 正在更新 pip 並重啟…")
 
     @restart.command(name="upgit", description="用 git 更新機器人程式碼後完整重啟。")
     async def slash_restart_upgit(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        await interaction.followup.send("🔄 正在透過 git 更新並重啟…", ephemeral=True)
-        await self._restart(interaction, "upgit")
+        await self._restart(interaction, "upgit", "🔄 正在透過 git 更新並重啟…")
 
     @restart.command(name="upgrade", description="更新所有東西（pip + git）後完整重啟。")
     async def slash_restart_upgrade(self, interaction: discord.Interaction) -> None:
         await interaction.response.defer(ephemeral=True)
-        await interaction.followup.send("⬆️ 正在升級所有東西並重啟…", ephemeral=True)
-        await self._restart(interaction, "upgrade")
+        await self._restart(interaction, "upgrade", "⬆️ 正在升級所有東西並重啟…")
 
     # -----------------------------------------------------------------------
     # /shutdown  (owner-only)
