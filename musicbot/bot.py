@@ -1892,8 +1892,31 @@ class MusicBot(
         async with self.aiolocks["queue_serialization" + ":" + str(guild.id)]:
             log.debug("Serializing queue for %s", guild.id)
 
-            with open(path, "w", encoding="utf8") as f:
-                f.write(player.serialize(sort_keys=True))
+            # Snapshot on the event loop (the queue must not change mid-dump),
+            # then write off-loop and atomically: a crash or full disk during
+            # the write must never leave a truncated queue.json behind.
+            data = player.serialize(sort_keys=True)
+
+            def _write() -> None:
+                tmp = path.with_name(f"{path.name}.{uuid.uuid4().hex}.tmp")
+                try:
+                    with open(tmp, "w", encoding="utf8") as f:
+                        f.write(data)
+                        f.flush()
+                        os.fsync(f.fileno())
+                    os.replace(tmp, path)
+                finally:
+                    if tmp.exists():
+                        tmp.unlink()
+
+            # Keep the per-guild lock until the writer finishes, even if this
+            # task is cancelled, so an older snapshot can never win the replace.
+            writer = asyncio.create_task(asyncio.to_thread(_write))
+            try:
+                await asyncio.shield(writer)
+            except asyncio.CancelledError:
+                await asyncio.wait({writer})
+                raise
 
     async def deserialize_queue(
         self,
