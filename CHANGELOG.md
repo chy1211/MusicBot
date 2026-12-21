@@ -5,6 +5,37 @@ This file records notable changes, following [Keep a Changelog](https://keepacha
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-22
+
+### 安全性 / Security
+
+- 收緊預設權限與破壞性指令防護：在 `config/example_permissions.ini` 的 `[Default]` 群組加入 `CommandBlacklist = restart shutdown blockuser blocksong setprefix language clean`，並為文字指令 `!restart`、`!shutdown`、`!blockuser`、`!blocksong` 加上 `@owner_only`。
+  Harden default permissions by adding `CommandBlacklist = restart shutdown blockuser blocksong setprefix language clean` to `[Default]` in `config/example_permissions.ini` and decorating `!restart`, `!shutdown`, `!blockuser`, and `!blocksong` with `@owner_only`.
+- 補齊 Slash 指令權限閘門：在 `SlashCommands.interaction_check()` 強制執行使用者封鎖名單、`BindToChannels` 與 `IgnoreNonVoice`（擁有者除外），並讓 `/restart` 通過擁有者檢查後才宣告重啟中。
+  Enforce the user block list, `BindToChannels`, and `IgnoreNonVoice` in `SlashCommands.interaction_check()` (exempting the owner), and defer `/restart` status announcements until after the owner check passes.
+- 強化 Dashboard 與容器安全：Owner 模式驗證 `Host` 標頭（預設允許 `localhost`、`127.0.0.1`、`::1` 與選用 `AllowedHosts`）以防止 DNS rebinding；Caddy 容器改為只傳入 `DASHBOARD_PUBLIC_URL`、不再繼承整份 `.env` 密鑰；公開歌詞 LLM 端點要求 `https://`（僅 loopback 與內網私有位址允許 `http://`）並限制回應上限 256 KiB；`sync_cookies.js` 改為精確比對網域並補上 `tools/package.json`；將 GitHub Actions Docker workflow 的 `packages: write` 限縮至發佈 job；預覽快取加入每人 10 筆上限。
+  Harden dashboard and container defaults: validate the `Host` header in owner mode (`localhost`, `127.0.0.1`, `::1`, plus optional `AllowedHosts`) against DNS rebinding; pass only `DASHBOARD_PUBLIC_URL` instead of full `.env` secrets to the Caddy container; require `https://` for public lyrics LLM endpoints (allowing `http://` only for loopback/private networks) with a 256 KiB response cap; match cookie domains exactly in `sync_cookies.js` with `tools/package.json`; scope `packages: write` to the publish job in the Docker workflow; and add a per-user cap (10) on resolve/import preview caches.
+- 更新 Python 相依最低版本：在 `requirements.txt` 加入 `aiohttp>=3.13.3` 與 `pynacl>=1.6.2`、移除不必要的 `pip` 相依，並維持 `discord.py==2.7.1` 與 `davey==0.1.7` 釘版；同步於安裝文件補充 `YTDLP_AUTO_UPDATE` 與 LLM 資料傳送說明，並標記過時的 `SessionSecret`／`SessionHours`。
+  Raise minimum versions in `requirements.txt` (`aiohttp>=3.13.3`, `pynacl>=1.6.2`), drop `pip`, and keep `discord.py==2.7.1` and `davey==0.1.7` pinned; document `YTDLP_AUTO_UPDATE` persistence/risks and LLM data sharing, and mark unused `SessionSecret`/`SessionHours` as deprecated.
+
+### 修正 / Fixed
+
+- 修正 `/resolve` 產生的播放清單匯入預覽未清除導致的記憶體洩漏、釋放未持有之 `lyrics_offset_locks`、以 `closing()` 確實關閉 `loudnorm_cache` SQLite 連線。
+  Fix memory leaks by pruning `/resolve` import previews and unheld `lyrics_offset_locks`, and close `loudnorm_cache` SQLite connections deterministically with `closing()`.
+- 修正 `EnableUserBlocklist = no` 在文字、Slash 與 Dashboard 三處未生效的問題，以及 `!blockuser add` 僅在擁有者已被封鎖時才拒絕的邏輯錯誤。
+  Honor `EnableUserBlocklist` consistently across text, slash, and dashboard checks, and always reject blocking the bot owner in `!blockuser add`.
+- 修正啟動時 Spotify 認證失敗以 `time.sleep(5)` 阻塞事件迴圈的問題（改為 `await asyncio.sleep(5)`）、保存訊號處理 task 參考避免被 GC、修正變數遮蔽與多餘區域變數，並修正行動版語言選單與側邊欄 `z-index` 層級。
+  Replace blocking `time.sleep(5)` on Spotify init failure with `await asyncio.sleep(5)`, retain signal-handler task references against GC, clean up shadowed/unused locals and test temp-dir naming, and fix mobile sidebar and language dropdown `z-index` layering.
+
+### 效能 / Performance
+
+- `serialize_queue()` 改於背景執行緒以暫存檔＋`fsync`＋原子 `os.replace()` 寫入 `queue.json`，並在序列化時移除過期或已下載曲目的大型 `formats` 欄位；音訊快取清理改於背景執行緒執行。
+  Write `queue.json` atomically off the event loop (temp file + `fsync` + `os.replace()`), strip expired/unneeded `formats` on serialization, and offload audio cache cleanup to a worker thread.
+- 優化 Dashboard SSE 與設定檔 I/O：`GuildSettingsStore.read()` 加入 `(st_mtime_ns, st_size)` 快取、`control_capabilities()` 改為單次呼叫 `channel_for()`，並於同一個 tick 內共用 guild 層級的 listeners／activity／history 快照。
+  Optimize dashboard SSE and settings I/O by caching `GuildSettingsStore.read()` on `(st_mtime_ns, st_size)`, deduplicating `channel_for()` in `control_capabilities()`, and sharing per-guild listeners/activity/history snapshots within each tick.
+- 將網頁控制台與 PWA 版本識別碼同步升版至 `v2.0.1`（`musicbot-dashboard-v2.0.1`）。
+  Bump web dashboard and PWA version identifiers to `v2.0.1` (`musicbot-dashboard-v2.0.1`).
+
 ## [2.0.0] - 2026-12-09
 
 ### 變更 / Changed
