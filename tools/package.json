@@ -1,0 +1,8 @@
+{
+  "name": "musicbot-tools",
+  "private": true,
+  "description": "Helper scripts for MusicBot maintenance (cookie sync)",
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
