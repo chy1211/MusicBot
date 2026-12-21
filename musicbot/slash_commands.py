@@ -374,6 +374,38 @@ class SlashCommands(commands.Cog):
                     "你目前無法使用這個機器人。", ephemeral=True
                 )
             return False
+
+        bound = self.bot.config.bound_channels
+        if bound and interaction.guild and interaction.channel_id not in bound:
+            has_bound = any(c.id in bound for c in interaction.guild.channels)
+            if has_bound or not self.bot.config.unbound_servers:
+                if not interaction.response.is_done():
+                    await interaction.response.send_message(
+                        "請在指定的頻道使用機器人。", ephemeral=True
+                    )
+                return False
+
+        if isinstance(user, discord.Member) and interaction.guild and interaction.command:
+            perms = self.bot.permissions.for_user(user)
+            cmd_name = (
+                interaction.command.root_parent.name
+                if interaction.command.root_parent
+                else interaction.command.name
+            )
+            if perms.ignore_non_voice and (
+                cmd_name in perms.ignore_non_voice
+                or interaction.command.name in perms.ignore_non_voice
+            ):
+                bot_voice = interaction.guild.me.voice if interaction.guild.me else None
+                vc = bot_voice.channel if bot_voice else None
+                if vc and not (user.voice and user.voice.channel == vc):
+                    if not interaction.response.is_done():
+                        await interaction.response.send_message(
+                            "你必須和機器人在同一個語音頻道才能使用這個指令。",
+                            ephemeral=True,
+                        )
+                    return False
+
         return True
 
     async def cog_app_command_error(
