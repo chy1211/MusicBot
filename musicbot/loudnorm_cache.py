@@ -5,6 +5,7 @@ file cannot reuse stale measurements. No media paths or URLs are stored.
 """
 from __future__ import annotations
 
+from contextlib import closing
 import hashlib
 import math
 import os
@@ -53,7 +54,7 @@ def lookup_loudnorm(filename: str, *, database=None) -> str | None:
         path = _cache_path(database)
         if not path.is_file():
             return None
-        with sqlite3.connect(str(path), timeout=0.05) as db:
+        with closing(sqlite3.connect(str(path), timeout=0.05)) as db, db:
             row = db.execute("SELECT options FROM measurements WHERE key = ?", (key,)).fetchone()
         opts = row[0] if row else None
         return opts if _valid_options(opts) and loudnorm_fingerprint(filename) == key else None
@@ -68,7 +69,7 @@ def store_loudnorm(filename: str, options: str, *, database=None, expected_finge
     try:
         path = _cache_path(database)
         path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        with sqlite3.connect(str(path), timeout=0.2) as db:
+        with closing(sqlite3.connect(str(path), timeout=0.2)) as db, db:
             db.execute("CREATE TABLE IF NOT EXISTS measurements "
                        "(key TEXT PRIMARY KEY, options TEXT NOT NULL, updated INTEGER NOT NULL)")
             db.execute("INSERT OR REPLACE INTO measurements VALUES (?, ?, ?)", (key, options, time.time_ns()))
