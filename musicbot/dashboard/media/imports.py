@@ -427,6 +427,9 @@ class DashboardImports:
         if target is not None:
             pending["diff"] = source_diff(target["tracks"], preview["tracks"])
         self.import_previews[token] = pending
+        owner_keys = [k for k, v in self.import_previews.items() if v.get("owner_id") == uid]
+        for old_key in owner_keys[:-10]:
+            self.import_previews.pop(old_key, None)
         while len(self.import_previews) > 100:
             self.import_previews.pop(next(iter(self.import_previews)))
         return web.json_response({"preview_id": token, "revision": value["revision"], "title": preview["title"],

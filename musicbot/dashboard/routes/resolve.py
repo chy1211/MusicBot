@@ -240,13 +240,19 @@ class DashboardResolveRoutes:
                     "revision": value["revision"], "expires": now + self.PREVIEW_TTL,
                     "tracks": [dict(child) for child in item["entries"]],
                     "source_url": item["source_url"], "source_type": item["source_type"]}
-        # Bounded memory even when many queries are made within the TTL.
+        # Bounded memory: cap per-user previews (10) and global previews (100).
+        owner_keys = [key for key, value in self.previews.items() if value.get("owner_id") == owner.id]
+        for old_key in owner_keys[:-10]:
+            self.previews.pop(old_key, None)
         while len(self.previews) > 100:
             self.previews.pop(next(iter(self.previews)))
         # Same expiry/cap as the library import route; playlist resolves would
         # otherwise accumulate up to 200 tracks per preview for the process lifetime.
         self.import_previews = {key: value for key, value in self.import_previews.items()
                                 if value["expires"] > now}
+        owner_import_keys = [key for key, value in self.import_previews.items() if value.get("owner_id") == owner.id]
+        for old_key in owner_import_keys[:-10]:
+            self.import_previews.pop(old_key, None)
         while len(self.import_previews) > 100:
             self.import_previews.pop(next(iter(self.import_previews)))
         from musicbot.dashboard.media.preview import prune_extractions
